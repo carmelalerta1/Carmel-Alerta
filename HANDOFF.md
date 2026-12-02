@@ -1,0 +1,51 @@
+# CarmelAlerta · Traspaso de contexto
+
+Documento para que cualquier persona (o cualquier Claude) pueda continuar el proyecto sin haber visto la conversación original.
+
+## Qué es
+App web de participación ciudadana del barrio del Carmel (Barcelona). Los vecinos reportan incidencias urbanas con foto y ubicación, las siguen en un mapa, suman puntos y los canjean por premios de comercios locales. Idioma de la interfaz: catalán.
+
+Idea original (resumen del documento de Víctor):
+- Mapa interactivo del Carmel: foto + geolocalización + descripción + categoría, y ver si otros ya lo han reportado.
+- Categorías: mobiliario urbano, aceras y desperfectos, limpieza y residuos, alumbrado, barreras arquitectónicas, tráfico, obras y calles cortadas, zonas verdes.
+- Verificación: IA + moderador humano (en el MVP solo humano).
+- Puntos por reportes válidos y por apoyar, confirmar o verificar resoluciones; sorteos con premios de comercios.
+- Estados: pendiente de verificación, verificada, comunicada al Ayuntamiento, en proceso, solucionada. Importante: distinguir "publicada en la app" de "aceptada por el Ayuntamiento".
+- Sección de noticias y avisos del barrio, y perfiles con puntos, historial y nivel.
+
+## Estado actual (MVP)
+- Diseño: exportado de Stitch ("Carmel Alerta Comunitària"). Tokens en `tailwind.config.js` (terracota `#a73313`, azul cobalto, Plus Jakarta Sans + Inter, Material Symbols).
+- Stack: React 18 + Vite + TypeScript + Tailwind 3 + Leaflet (OpenStreetMap) + React Router. Supabase opcional.
+- Funciona en móvil y en escritorio (breakpoint `lg`, 1024 px).
+- Hecho: mapa con pins y filtros, ficha con seguimiento de estados, "donar suport" (+5 pts), reporte (foto comprimida, GPS, dirección aproximada, categoría, descripción, aviso de duplicados a menos de 60 m), moderación manual (verificar +50, rechazar, marcar falsa −100 y 3 faltas = 30 días suspendido, cambiar estado, publicar avisos), comercio (saldo, niveles, canje con código), noticias (avisos + contadores de impacto), perfil.
+- Las incidencias pendientes solo las ven su autor y los moderadores.
+- Dos modos de datos (`src/data/api.ts`):
+  - **Demo** (sin variables de entorno): todo en `localStorage`, con incidencias de ejemplo. En el perfil hay un interruptor "mode moderador (demo)".
+  - **Supabase** (con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`): esquema en `supabase/schema.sql` (tablas, RLS, funciones SQL que calculan los puntos en el servidor, bucket de fotos). **El código de Supabase no se ha probado contra un proyecto real.**
+
+## Despliegue
+- GitHub: `victormh768-sketch/Carmel-Alerta` (rama `main`).
+- Vercel: proyecto `carmel-alerta`, conectado al repo, producción en `carmel-alerta.vercel.app`, modo demo. Detecta Vite solo; `vercel.json` reescribe a `index.html`.
+- Si Vercel pide login al abrir la URL, es la protección por defecto: Settings → Deployment Protection → Vercel Authentication.
+- Al mover de cuenta: transferir el repo en GitHub y volver a importarlo en Vercel (vercel.com/new). No hay variables de entorno que copiar mientras siga en modo demo.
+
+## Cosas que conviene saber
+- Los comercios y premios (`src/data/seed.ts` y `supabase/schema.sql`) son de ejemplo. El sorteo solo está anunciado ("Aviat").
+- El diseño de Stitch tenía "98% de confianza de la IA" y noticias inventadas; se sustituyeron por verificación humana y avisos reales. No volver a poner cifras de IA que no existan.
+- `vite.preview.config.ts` + `VITE_PREVIEW=1` generan una versión de un solo archivo para previsualizar dentro de Claude (sin mapa base, router en memoria, sin Supabase). No afecta al despliegue normal.
+- Los tiles de OpenStreetMap sirven para un MVP. Con tráfico alto hay que pasar a un proveedor de pago.
+- El zip original del diseño de Stitch no está en el repo; hay que pedirlo a Víctor si se necesita.
+
+## Pendiente y siguientes pasos
+1. Crear el proyecto de Supabase, ejecutar `supabase/schema.sql`, poner las dos variables en Vercel y hacerse moderador (`update public.profiles set is_moderator = true where username = '...'`). Probar el flujo completo con datos reales.
+2. Conseguir 2 o 3 comercios reales del Carmel y sustituir los premios de ejemplo.
+3. Sembrar el mapa con incidencias reales antes de lanzar (un mapa vacío no motiva).
+4. Notificaciones de cambios de estado (hoy el autor lo ve en su perfil).
+5. Sorteo real entre vecinos (1 tiquet por cada 100 puntos, ya anunciado).
+6. IA de verificación (opcional, después de validar que los vecinos participan).
+7. Revisar requisitos legales de sorteos en España y RGPD (fotos y ubicaciones) antes de lanzar.
+8. Modelo de negocio: comercios que pagan por visibilidad y premios; plan de replicación a otros barrios.
+
+## Cómo arrancar
+    npm install
+    npm run dev
