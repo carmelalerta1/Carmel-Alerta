@@ -42,7 +42,7 @@ export function createSupabaseApi(url: string, key: string): Api {
     async listIncidents() {
       const { data, error } = await sb
         .from('incidents')
-        .select('*, author:profiles!incidents_author_id_fkey(username)')
+        .select('*')
         .order('created_at', { ascending: false })
       if (error) fail(error)
       const { data: { session } } = await sb.auth.getSession()
@@ -54,7 +54,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       return (data ?? []).map((r: any): Incident => ({
         id: r.id, category: r.category, description: r.description, address: r.address,
         lat: r.lat, lng: r.lng, photo_url: r.photo_url, status: r.status, author_id: r.author_id,
-        author_name: r.author?.username ?? 'Veí', supports: r.supports, supported_by_me: mine.has(r.id),
+        author_name: r.author_name || 'Veí', supports: r.supports, supported_by_me: mine.has(r.id),
         reject_reason: r.reject_reason, created_at: r.created_at, updated_at: r.updated_at,
       }))
     },
