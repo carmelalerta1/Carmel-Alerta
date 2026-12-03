@@ -42,7 +42,7 @@ export function createSupabaseApi(url: string, key: string): Api {
     async listIncidents() {
       const { data, error } = await sb
         .from('incidents')
-        .select('*, author:profiles(username)')
+        .select('*, author:profiles!incidents_author_id_fkey(username)')
         .order('created_at', { ascending: false })
       if (error) fail(error)
       const { data: { session } } = await sb.auth.getSession()
