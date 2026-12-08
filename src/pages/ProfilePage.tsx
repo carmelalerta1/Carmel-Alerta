@@ -6,6 +6,9 @@ import { incidentTitle, timeAgo } from '../lib/util'
 import type { Redemption } from '../types'
 import Icon from '../components/Icon'
 import StatusBadge from '../components/StatusBadge'
+import AccountSettings from '../components/AccountSettings'
+import ModeratorCode from '../components/ModeratorCode'
+import LeaveModerator from '../components/LeaveModerator'
 
 export default function ProfilePage() {
   const { api, user, incidents, act } = useApp()
@@ -82,6 +85,8 @@ export default function ProfilePage() {
         </section>
       )}
 
+      <AccountSettings />
+
       <section className="flex flex-col gap-2">
         {user.is_moderator && (
           <Link to="/moderacio" className="flex h-12 items-center justify-center gap-2 rounded-lg bg-secondary font-label-lg text-label-lg text-on-secondary">
@@ -93,9 +98,14 @@ export default function ProfilePage() {
             {user.is_moderator ? 'Desactiva el mode moderador (demo)' : 'Activa el mode moderador (demo)'}
           </button>
         )}
+        <ModeratorCode />
+        <LeaveModerator />
+      </section>
+
+      <section className="border-t border-outline-variant pt-5">
         <button
           onClick={async () => { await act(() => api.signOut()); nav('/') }}
-          className="h-12 rounded-lg border border-outline-variant font-label-lg text-label-lg text-on-surface-variant"
+          className="h-12 w-full rounded-lg border border-outline-variant font-label-lg text-label-lg text-on-surface-variant"
         >
           Tanca la sessió
         </button>
