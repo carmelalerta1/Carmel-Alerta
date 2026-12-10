@@ -18,6 +18,15 @@ export function createSupabaseApi(url: string, key: string): Api {
     return data as Profile
   }
 
+  async function uploadNoticeImage(blob: Blob): Promise<string> {
+    const { data: { session } } = await sb.auth.getSession()
+    if (!session) throw new Error('Cal iniciar sessió')
+    const path = `${session.user.id}/avis-${uid()}.jpg`
+    const up = await sb.storage.from('incident-photos').upload(path, blob, { contentType: 'image/jpeg' })
+    if (up.error) fail(up.error)
+    return sb.storage.from('incident-photos').getPublicUrl(path).data.publicUrl
+  }
+
   return {
     mode: 'supabase',
 
@@ -118,13 +127,17 @@ export function createSupabaseApi(url: string, key: string): Api {
       return (data ?? []) as Notice[]
     },
 
-    async addNotice(title, body) {
-      const { error } = await sb.from('notices').insert({ title: title.trim(), body: body.trim() })
+    async addNotice(title, body, image) {
+      const image_url = image instanceof Blob ? await uploadNoticeImage(image) : null
+      const { error } = await sb.from('notices').insert({ title: title.trim(), body: body.trim(), image_url })
       if (error) fail(error)
     },
 
-    async updateNotice(id, title, body) {
-      const { data, error } = await sb.from('notices').update({ title: title.trim(), body: body.trim() }).eq('id', id).select('id')
+    async updateNotice(id, title, body, image) {
+      const patch: Record<string, unknown> = { title: title.trim(), body: body.trim() }
+      if (image instanceof Blob) patch.image_url = await uploadNoticeImage(image)
+      else if (image === 'remove') patch.image_url = null
+      const { data, error } = await sb.from('notices').update(patch).eq('id', id).select('id')
       if (error) fail(error)
       if (!data?.length) throw new Error('No s\'ha pogut editar l\'avís (cal ser moderador)')
     },

@@ -88,6 +88,7 @@ create table public.notices (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   body text not null,
+  image_url text,
   created_at timestamptz not null default now()
 );
 

@@ -174,18 +174,21 @@ export function createLocalApi(): Api {
 
     async listNotices() { return [...db.notices].sort((a, b) => b.created_at.localeCompare(a.created_at)) },
 
-    async addNotice(title, body) {
+    async addNotice(title, body, image) {
       const u = needMe()
       if (!u.is_moderator) throw new Error('Només moderadors')
-      db.notices.push({ id: uid(), title: title.trim(), body: body.trim(), created_at: new Date().toISOString() })
+      const image_url = image instanceof Blob ? await blobToDataUrl(image) : null
+      db.notices.push({ id: uid(), title: title.trim(), body: body.trim(), image_url, created_at: new Date().toISOString() })
       persist()
     },
 
-    async updateNotice(id, title, body) {
+    async updateNotice(id, title, body, image) {
       if (!needMe().is_moderator) throw new Error('Només moderadors')
       const n = db.notices.find((x) => x.id === id)
       if (!n) throw new Error('Avís no trobat')
       n.title = title.trim(); n.body = body.trim()
+      if (image instanceof Blob) n.image_url = await blobToDataUrl(image)
+      else if (image === 'remove') n.image_url = null
       persist()
     },
 

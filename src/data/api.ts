@@ -1,5 +1,5 @@
 import type {
-  Incident, ModAction, NewIncident, Notice, Profile, Redemption, Reward, Status,
+  Incident, ModAction, NewIncident, Notice, NoticeImage, Profile, Redemption, Reward, Status,
 } from '../types'
 
 export const POINTS = { verified: 50, support: 5, fake: 100 }
@@ -19,8 +19,8 @@ export interface Api {
   redeem(rewardId: string): Promise<Redemption>
   listRedemptions(): Promise<Redemption[]>
   listNotices(): Promise<Notice[]>
-  addNotice(title: string, body: string): Promise<void>
-  updateNotice(id: string, title: string, body: string): Promise<void>
+  addNotice(title: string, body: string, image?: NoticeImage): Promise<void>
+  updateNotice(id: string, title: string, body: string, image?: NoticeImage): Promise<void>
   deleteNotice(id: string): Promise<void>
   /** Solo modo demo: activa/desactiva el rol de moderador del usuario actual */
   toggleModeratorDemo?(): Promise<void>

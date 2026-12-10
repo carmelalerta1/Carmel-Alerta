@@ -4,6 +4,8 @@ import { useApp } from '../state/AppContext'
 import { timeAgo } from '../lib/util'
 import type { Notice } from '../types'
 import Icon from '../components/Icon'
+import NoticeBody from '../components/NoticeBody'
+import { resizeImage } from '../lib/image'
 
 export default function NewsPage() {
   const { api, incidents, user, act } = useApp()
@@ -11,16 +13,26 @@ export default function NewsPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [image, setImage] = useState<Blob | 'remove' | undefined>()
+  const [preview, setPreview] = useState<string | null>(null)
   const isMod = !!user?.is_moderator
   const reload = () => api.listNotices().then(setNotices).catch(() => setNotices([]))
   useEffect(() => { reload() }, [api])
 
-  const startEdit = (n: Notice) => { setEditing(n.id); setTitle(n.title); setBody(n.body) }
+  const startEdit = (n: Notice) => { setEditing(n.id); setTitle(n.title); setBody(n.body); setImage(undefined); setPreview(n.image_url ?? null) }
+  const pickImage = async (f?: File) => {
+    if (!f) return
+    try {
+      const b = await resizeImage(f, 1600, 0.82)
+      setImage(b)
+      setPreview(URL.createObjectURL(b))
+    } catch { act(async () => { throw new Error("No s'ha pogut llegir la imatge") }) }
+  }
   const save = async (e: FormEvent) => {
     e.preventDefault()
     const id = editing
     if (!id) return
-    const ok = await act(async () => { await api.updateNotice(id, title, body); return true }, 'Avís actualitzat')
+    const ok = await act(async () => { await api.updateNotice(id, title, body, image); return true }, 'Avís actualitzat')
     if (ok) { setEditing(null); reload() }
   }
   const remove = async (n: Notice) => {
@@ -72,7 +84,16 @@ export default function NewsPage() {
             {editing === n.id ? (
               <form onSubmit={save} className="flex flex-col gap-2">
                 <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} required aria-label="Títol" />
-                <textarea className={`${field} min-h-48`} value={body} onChange={(e) => setBody(e.target.value)} required aria-label="Text de l'avís" />
+                <textarea className={`${field} min-h-72 font-mono text-sm`} value={body} onChange={(e) => setBody(e.target.value)} required aria-label="Text de l'avís" />
+                <p className="font-caption text-caption text-on-surface-variant">Per organitzar-ho: una línia <b>## Títol</b> per a cada bloc (p. ex. un dia) i una línia <b>hora | activitat | lloc</b> per a cada acte.</p>
+                {preview && <img src={preview} alt="Imatge de l'avís" className="max-h-64 w-full rounded-lg object-contain bg-surface-container-high" />}
+                <div className="flex gap-2">
+                  <label className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-surface-container-high font-label-md text-label-md">
+                    <Icon name="image" className="!text-[18px]" /> {preview ? 'Canvia la imatge' : 'Afegeix una imatge (cartell)'}
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0])} />
+                  </label>
+                  {preview && <button type="button" onClick={() => { setImage('remove'); setPreview(null) }} className="h-11 rounded-lg bg-error-container px-3 font-label-md text-label-md text-on-error-container">Treu-la</button>}
+                </div>
                 <div className="flex gap-2">
                   <button className="h-11 flex-1 rounded-lg bg-primary font-label-md text-label-md text-on-primary">Desa</button>
                   <button type="button" onClick={() => setEditing(null)} className="h-11 flex-1 rounded-lg bg-surface-container-high font-label-md text-label-md">Cancel·la</button>
@@ -82,7 +103,8 @@ export default function NewsPage() {
               <>
                 <p className="font-caption text-caption text-on-surface-variant">{timeAgo(n.created_at)}</p>
                 <h3 className="mt-1 font-headline-sm text-headline-sm">{n.title}</h3>
-                <p className="mt-1 whitespace-pre-line text-body-md text-on-surface-variant">{n.body}</p>
+                {n.image_url && <img src={n.image_url} alt={`Cartell: ${n.title}`} className="mt-2 max-h-[32rem] w-full rounded-lg object-contain bg-surface-container-high" />}
+                <NoticeBody text={n.body} />
                 {isMod && (
                   <div className="mt-3 flex gap-2">
                     <button onClick={() => startEdit(n)} className="flex h-10 items-center gap-1 rounded-lg bg-surface-container-high px-3 font-label-md text-label-md"><Icon name="edit" className="!text-[18px]" /> Edita</button>

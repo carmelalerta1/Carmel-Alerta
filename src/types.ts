@@ -69,7 +69,11 @@ export interface Notice {
   id: string
   title: string
   body: string
+  image_url?: string | null
   created_at: string
 }
+
+/** Imagen de un aviso al guardar: un archivo nuevo, 'remove' para quitarla, o nada para dejarla como está. */
+export type NoticeImage = Blob | 'remove' | undefined
 
 export type ModAction = 'verify' | 'reject' | 'reject_fake' | 'set_status'
