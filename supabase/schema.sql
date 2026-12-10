@@ -118,6 +118,7 @@ create policy "notices readable" on public.notices for select using (true);
 create policy "notices moderators insert" on public.notices for insert to authenticated with check (public.is_moderator());
 create policy "notices moderators update" on public.notices for update to authenticated using (public.is_moderator()) with check (public.is_moderator());
 create policy "notices moderators delete" on public.notices for delete to authenticated using (public.is_moderator());
+grant update, delete on public.notices to authenticated;
 
 -- ───────── Funciones (la lógica de puntos vive en el servidor) ─────────
 create or replace function public.support_incident(p_id uuid) returns void
