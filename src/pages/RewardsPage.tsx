@@ -85,6 +85,9 @@ export default function RewardsPage() {
           ))}
         </div>
 
+        {rewards.length === 0 && (
+          <p className="mt-4 rounded-xl bg-surface-container-high p-4 text-body-md text-on-surface-variant">Encara no hi ha comerços verificats. Aviat hi afegirem els comerços del Carmel.</p>
+        )}
         <ul className="mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-2">
           {list.map((r) => {
             const can = !!user && user.points >= r.cost
@@ -115,11 +118,6 @@ export default function RewardsPage() {
             )
           })}
         </ul>
-        {api.mode === 'local' && (
-          <p className="mt-3 text-center font-caption text-caption text-on-surface-variant">
-            Comerços i premis d'exemple. Es substituiran pels comerços reals del Carmel al llançament.
-          </p>
-        )}
       </section>
 
       <section className="rounded-xl bg-secondary-fixed/50 p-4">

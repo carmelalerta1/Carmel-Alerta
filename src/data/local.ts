@@ -3,16 +3,28 @@ import { PUBLIC_STATUSES } from '../lib/categories'
 import { blobToDataUrl } from '../lib/image'
 import { uid } from '../lib/util'
 import { POINTS, MAX_DESC, type Api } from './api'
-import { buildSeed, REWARDS, type DB, type Stored } from './seed'
+import { buildSeed, FESTA_NOTICE, REWARDS, type DB, type Stored } from './seed'
 
 const KEY = 'carmel-alerta:v1'
 
 let storageOk = true
 
+/** v2: fuera datos de demostración sin verificar y entra el programa de la Festa Major. */
+function migrate(d: DB): DB {
+  if ((d.v ?? 1) >= 2) return d
+  const demoUsers = new Set(d.incidents.filter((i) => i.demo).map((i) => i.author_id))
+  d.incidents = d.incidents.filter((i) => !i.demo)
+  d.users = d.users.filter((u) => !demoUsers.has(u.id) || u.id === d.me)
+  d.notices = d.notices.filter((n) => n.id !== 'n1')
+  if (!d.notices.some((n) => n.id === FESTA_NOTICE.id)) d.notices.push(FESTA_NOTICE)
+  d.v = 2
+  return d
+}
+
 function load(): DB {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw) as DB
+    if (raw) return migrate(JSON.parse(raw) as DB)
   } catch { storageOk = false }
   return buildSeed()
 }
@@ -166,6 +178,20 @@ export function createLocalApi(): Api {
       const u = needMe()
       if (!u.is_moderator) throw new Error('Només moderadors')
       db.notices.push({ id: uid(), title: title.trim(), body: body.trim(), created_at: new Date().toISOString() })
+      persist()
+    },
+
+    async updateNotice(id, title, body) {
+      if (!needMe().is_moderator) throw new Error('Només moderadors')
+      const n = db.notices.find((x) => x.id === id)
+      if (!n) throw new Error('Avís no trobat')
+      n.title = title.trim(); n.body = body.trim()
+      persist()
+    },
+
+    async deleteNotice(id) {
+      if (!needMe().is_moderator) throw new Error('Només moderadors')
+      db.notices = db.notices.filter((x) => x.id !== id)
       persist()
     },
 

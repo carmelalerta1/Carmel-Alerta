@@ -115,6 +115,8 @@ create policy "rewards readable" on public.rewards for select using (true);
 create policy "redemptions own" on public.redemptions for select using (user_id = auth.uid());
 create policy "notices readable" on public.notices for select using (true);
 create policy "notices moderators insert" on public.notices for insert to authenticated with check (public.is_moderator());
+create policy "notices moderators update" on public.notices for update to authenticated using (public.is_moderator()) with check (public.is_moderator());
+create policy "notices moderators delete" on public.notices for delete to authenticated using (public.is_moderator());
 
 -- ───────── Funciones (la lógica de puntos vive en el servidor) ─────────
 create or replace function public.support_incident(p_id uuid) returns void
@@ -197,9 +199,5 @@ create policy "photos upload own folder" on storage.objects for insert to authen
 create policy "photos public read" on storage.objects for select
   using (bucket_id = 'incident-photos');
 
--- ───────── Premios de ejemplo (sustitúyelos por comercios reales) ─────────
-insert into public.rewards (shop, title, cost, category, address, open_until) values
-  ('Fruiteria del Barri', '10% de descompte en fruita i verdura', 100, 'Alimentació', 'Zona Mercat', '20:00'),
-  ('Fleca El Forn de la Rambla', 'Cafè amb llet i pasta artesana', 80, 'Alimentació', 'Rambla del Carmel', '19:30'),
-  ('Papereria La Plana', 'Val de 5 € en material escolar', 150, 'Llibreria i papereria', 'Plaça del Carmel', '20:30'),
-  ('Farmàcia Ponent', 'Kit de primers auxilis', 120, 'Salut', 'Zona Pastrana', null);
+-- ───────── Premios ─────────
+-- Los comercios y premios se añaden solo cuando estén verificados (no hay datos de ejemplo).

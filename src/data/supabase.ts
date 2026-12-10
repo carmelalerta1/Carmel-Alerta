@@ -122,5 +122,17 @@ export function createSupabaseApi(url: string, key: string): Api {
       const { error } = await sb.from('notices').insert({ title: title.trim(), body: body.trim() })
       if (error) fail(error)
     },
+
+    async updateNotice(id, title, body) {
+      const { data, error } = await sb.from('notices').update({ title: title.trim(), body: body.trim() }).eq('id', id).select('id')
+      if (error) fail(error)
+      if (!data?.length) throw new Error('No s\'ha pogut editar l\'avís (cal ser moderador)')
+    },
+
+    async deleteNotice(id) {
+      const { data, error } = await sb.from('notices').delete().eq('id', id).select('id')
+      if (error) fail(error)
+      if (!data?.length) throw new Error('No s\'ha pogut esborrar l\'avís (cal ser moderador)')
+    },
   }
 }
