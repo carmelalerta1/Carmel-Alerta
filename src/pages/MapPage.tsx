@@ -17,7 +17,11 @@ export default function MapPage() {
   const [selId, setSelId] = useState<string | null>(null)
   const [focus, setFocus] = useState<{ lat: number; lng: number; key: string } | null>(null)
 
-  const onMap = useMemo(() => incidents.filter((i) => i.status !== 'rejected'), [incidents])
+  // Las pendientes solo las ve su autor; los moderadores las revisan en Moderació.
+  const onMap = useMemo(
+    () => incidents.filter((i) => i.status !== 'rejected' && (i.status !== 'pending' || i.author_id === user?.id)),
+    [incidents, user?.id],
+  )
   const shown = cat === 'all' ? onMap : onMap.filter((i) => i.category === cat)
   const selected = incidents.find((i) => i.id === selId) ?? null
   const count = (c: CategoryId) => onMap.filter((i) => i.category === c).length

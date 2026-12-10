@@ -64,10 +64,10 @@ export default function ReportPage() {
     () =>
       category
         ? incidents.filter(
-            (i) => i.category === category && !['solved', 'rejected'].includes(i.status) && distanceM(i, loc) < 60,
+            (i) => i.category === category && !['solved', 'rejected'].includes(i.status) && (i.status !== 'pending' || i.author_id === user?.id) && distanceM(i, loc) < 60,
           )
         : [],
-    [incidents, category, loc],
+    [incidents, category, loc, user?.id],
   )
 
   const suspended = user?.suspended_until && new Date(user.suspended_until) > new Date()
