@@ -4,6 +4,7 @@ import { blobToDataUrl } from '../lib/image'
 import { uid } from '../lib/util'
 import { POINTS, MAX_DESC, type Api } from './api'
 import { buildSeed, FESTA_NOTICE, REWARDS, type DB, type Stored } from './seed'
+import { locale, t } from '../lib/i18n'
 
 const KEY = 'carmel-alerta:v1'
 
@@ -38,13 +39,13 @@ export function createLocalApi(): Api {
       localStorage.setItem(KEY, JSON.stringify(db))
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'QuotaExceededError')) { storageOk = false; return }
-      throw new Error("L'emmagatzematge del navegador és ple. Esborra dades de CarmelAlerta i torna-ho a provar.")
+      throw new Error(t("L'emmagatzematge del navegador és ple. Esborra dades de CarmelAlerta i torna-ho a provar."))
     }
   }
   const me = (): Profile | null => db.users.find((u) => u.id === db.me) ?? null
   const needMe = (): Profile => {
     const u = me()
-    if (!u) throw new Error('Cal iniciar sessió')
+    if (!u) throw new Error(t('Cal iniciar sessió'))
     return u
   }
   const addPoints = (u: Profile, n: number) => {
@@ -62,7 +63,7 @@ export function createLocalApi(): Api {
 
     async signUp({ username }) {
       const name = username.trim()
-      if (name.length < 3 || name.length > 20) throw new Error("El nom d'usuari ha de tenir entre 3 i 20 caràcters")
+      if (name.length < 3 || name.length > 20) throw new Error(t("El nom d'usuari ha de tenir entre 3 i 20 caràcters"))
       let u = db.users.find((x) => x.username.toLowerCase() === name.toLowerCase())
       if (!u) {
         u = { id: uid(), username: name, points: 0, lifetime_points: 0, is_moderator: false, strikes: 0, suspended_until: null, created_at: new Date().toISOString() }
@@ -73,7 +74,7 @@ export function createLocalApi(): Api {
       return u
     },
 
-    async signIn() { throw new Error('No disponible en mode demostració') },
+    async signIn() { throw new Error(t('No disponible en mode demostració')) },
 
     async signOut() { db.me = null; persist() },
 
@@ -88,9 +89,9 @@ export function createLocalApi(): Api {
     async createIncident(n) {
       const u = needMe()
       if (u.suspended_until && new Date(u.suspended_until) > new Date()) {
-        throw new Error(`El teu compte està suspès fins al ${new Date(u.suspended_until).toLocaleDateString('ca-ES')}`)
+        throw new Error(t('El teu compte està suspès fins al {d}.', { d: new Date(u.suspended_until).toLocaleDateString(locale()) }))
       }
-      if (n.description.length > MAX_DESC) throw new Error('La descripció és massa llarga')
+      if (n.description.length > MAX_DESC) throw new Error(t('La descripció és massa llarga'))
       const photo_url = n.photo ? await blobToDataUrl(n.photo) : null
       const now = new Date().toISOString()
       db.incidents.push({
@@ -104,11 +105,11 @@ export function createLocalApi(): Api {
     async support(id) {
       const u = needMe()
       const inc = db.incidents.find((i) => i.id === id)
-      if (!inc) throw new Error('Incidència no trobada')
-      if (inc.author_id === u.id) throw new Error('No pots donar suport a la teva pròpia incidència')
-      if (!['verified', 'communicated', 'in_progress'].includes(inc.status)) throw new Error('Aquesta incidència ja no admet suport')
+      if (!inc) throw new Error(t('Incidència no trobada'))
+      if (inc.author_id === u.id) throw new Error(t('No pots donar suport a la teva pròpia incidència'))
+      if (!['verified', 'communicated', 'in_progress'].includes(inc.status)) throw new Error(t('Aquesta incidència ja no admet suport'))
       const k = `${id}:${u.id}`
-      if (db.votes.includes(k)) throw new Error('Ja has donat suport a aquesta incidència')
+      if (db.votes.includes(k)) throw new Error(t('Ja has donat suport a aquesta incidència'))
       db.votes.push(k)
       inc.supports += 1
       addPoints(u, POINTS.support)
@@ -117,17 +118,17 @@ export function createLocalApi(): Api {
 
     async moderate(id, action, opts) {
       const mod = needMe()
-      if (!mod.is_moderator) throw new Error('Només moderadors')
+      if (!mod.is_moderator) throw new Error(t('Només moderadors'))
       const inc = db.incidents.find((i) => i.id === id)
-      if (!inc) throw new Error('Incidència no trobada')
+      if (!inc) throw new Error(t('Incidència no trobada'))
       const author = db.users.find((u) => u.id === inc.author_id)
       const now = new Date().toISOString()
       if (action === 'set_status') {
         const s = opts?.status
-        if (!s || !PUBLIC_STATUSES.includes(s) || !PUBLIC_STATUSES.includes(inc.status)) throw new Error('Estat no vàlid')
+        if (!s || !PUBLIC_STATUSES.includes(s) || !PUBLIC_STATUSES.includes(inc.status)) throw new Error(t('Estat no vàlid'))
         inc.status = s
       } else {
-        if (inc.status !== 'pending') throw new Error('Aquesta incidència ja no està pendent')
+        if (inc.status !== 'pending') throw new Error(t('Aquesta incidència ja no està pendent'))
         if (action === 'verify') {
           inc.status = 'verified'
           if (author) addPoints(author, POINTS.verified)
@@ -153,8 +154,8 @@ export function createLocalApi(): Api {
     async redeem(rewardId) {
       const u = needMe()
       const r = REWARDS.find((x) => x.id === rewardId)
-      if (!r) throw new Error('Premi no disponible')
-      if (u.points < r.cost) throw new Error('No tens prou punts')
+      if (!r) throw new Error(t('Premi no disponible'))
+      if (u.points < r.cost) throw new Error(t('No tens prou punts'))
       u.points -= r.cost
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
       const code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
@@ -176,16 +177,16 @@ export function createLocalApi(): Api {
 
     async addNotice(title, body, image) {
       const u = needMe()
-      if (!u.is_moderator) throw new Error('Només moderadors')
+      if (!u.is_moderator) throw new Error(t('Només moderadors'))
       const image_url = image instanceof Blob ? await blobToDataUrl(image) : null
       db.notices.push({ id: uid(), title: title.trim(), body: body.trim(), image_url, created_at: new Date().toISOString() })
       persist()
     },
 
     async updateNotice(id, title, body, image) {
-      if (!needMe().is_moderator) throw new Error('Només moderadors')
+      if (!needMe().is_moderator) throw new Error(t('Només moderadors'))
       const n = db.notices.find((x) => x.id === id)
-      if (!n) throw new Error('Avís no trobat')
+      if (!n) throw new Error(t('Avís no trobat'))
       n.title = title.trim(); n.body = body.trim()
       if (image instanceof Blob) n.image_url = await blobToDataUrl(image)
       else if (image === 'remove') n.image_url = null
@@ -193,7 +194,7 @@ export function createLocalApi(): Api {
     },
 
     async deleteNotice(id) {
-      if (!needMe().is_moderator) throw new Error('Només moderadors')
+      if (!needMe().is_moderator) throw new Error(t('Només moderadors'))
       db.notices = db.notices.filter((x) => x.id !== id)
       persist()
     },

@@ -3,6 +3,7 @@ import L from 'leaflet'
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
 import { CARMEL_BOUNDS, CARMEL_CENTER } from '../lib/geo'
 import { catById } from '../lib/categories'
+import { incidentTitle } from '../lib/util'
 import type { Incident, LatLng } from '../types'
 
 export const PREVIEW = !!import.meta.env.VITE_PREVIEW
@@ -45,7 +46,9 @@ function Fly({ target, offsetY = 0 }: { target: (LatLng & { key: string }) | nul
     if (!target) return
     const z = Math.max(map.getZoom(), 17)
     const p = map.project([target.lat, target.lng], z).add([0, offsetY])
-    map.flyTo(map.unproject(p, z), z, { duration: 0.6 })
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (calm) map.setView(map.unproject(p, z), z, { animate: false })
+    else map.flyTo(map.unproject(p, z), z, { duration: 0.6 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target?.key])
   return null
@@ -77,6 +80,8 @@ export default function MapView({ incidents, selectedId, onSelect, position, foc
           position={[i.lat, i.lng]}
           icon={pinIcon(i, i.id === selectedId)}
           zIndexOffset={i.id === selectedId ? 1000 : 0}
+          title={incidentTitle(i.description, catById(i.category).label)}
+          alt={incidentTitle(i.description, catById(i.category).label)}
           eventHandlers={{ click: () => onSelect(i.id) }}
         />
       ))}

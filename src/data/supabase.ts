@@ -2,12 +2,13 @@ import { createClient } from '@supabase/supabase-js'
 import type { Incident, Notice, Profile, Redemption, Reward } from '../types'
 import { uid } from '../lib/util'
 import type { Api } from './api'
+import { t } from '../lib/i18n'
 
 export function createSupabaseApi(url: string, key: string): Api {
   const sb = createClient(url, key)
 
   const fail = (e: { message?: string } | null): never => {
-    throw new Error(e?.message ?? 'Error de connexió')
+    throw new Error(e?.message ?? t('Error de connexió'))
   }
 
   async function profile(): Promise<Profile | null> {
@@ -20,7 +21,7 @@ export function createSupabaseApi(url: string, key: string): Api {
 
   async function uploadNoticeImage(blob: Blob): Promise<string> {
     const { data: { session } } = await sb.auth.getSession()
-    if (!session) throw new Error('Cal iniciar sessió')
+    if (!session) throw new Error(t('Cal iniciar sessió'))
     const path = `${session.user.id}/avis-${uid()}.jpg`
     const up = await sb.storage.from('incident-photos').upload(path, blob, { contentType: 'image/jpeg' })
     if (up.error) fail(up.error)
@@ -33,10 +34,10 @@ export function createSupabaseApi(url: string, key: string): Api {
     getUser: profile,
 
     async signUp({ username, email, password }) {
-      if (!email || !password) throw new Error('Cal un correu i una contrasenya')
+      if (!email || !password) throw new Error(t('Cal un correu i una contrasenya'))
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username: username.trim() } } })
       if (error) fail(error)
-      if (!data.session) throw new Error('Compte creat. Revisa el correu per confirmar-lo i després entra.')
+      if (!data.session) throw new Error(t('Compte creat. Revisa el correu per confirmar-lo i després entra.'))
       return (await profile())!
     },
 
@@ -70,7 +71,7 @@ export function createSupabaseApi(url: string, key: string): Api {
 
     async createIncident(n) {
       const { data: { session } } = await sb.auth.getSession()
-      if (!session) throw new Error('Cal iniciar sessió')
+      if (!session) throw new Error(t('Cal iniciar sessió'))
       let photo_url: string | null = null
       if (n.photo) {
         const path = `${session.user.id}/${uid()}.jpg`
@@ -139,13 +140,13 @@ export function createSupabaseApi(url: string, key: string): Api {
       else if (image === 'remove') patch.image_url = null
       const { data, error } = await sb.from('notices').update(patch).eq('id', id).select('id')
       if (error) fail(error)
-      if (!data?.length) throw new Error('No s\'ha pogut editar l\'avís (cal ser moderador)')
+      if (!data?.length) throw new Error(t('No s\'ha pogut editar l\'avís (cal ser moderador)'))
     },
 
     async deleteNotice(id) {
       const { data, error } = await sb.from('notices').delete().eq('id', id).select('id')
       if (error) fail(error)
-      if (!data?.length) throw new Error('No s\'ha pogut esborrar l\'avís (cal ser moderador)')
+      if (!data?.length) throw new Error(t('No s\'ha pogut esborrar l\'avís (cal ser moderador)'))
     },
   }
 }

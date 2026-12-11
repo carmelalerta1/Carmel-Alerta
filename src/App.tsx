@@ -2,6 +2,7 @@ import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-rout
 
 const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : BrowserRouter
 import { AppProvider } from './state/AppContext'
+import { LangProvider } from './lib/i18n'
 import Layout from './components/Layout'
 import MapPage from './pages/MapPage'
 import ReportPage from './pages/ReportPage'
@@ -10,14 +11,19 @@ import NewsPage from './pages/NewsPage'
 import ProfilePage from './pages/ProfilePage'
 import ModerationPage from './pages/ModerationPage'
 import AuthPage from './pages/AuthPage'
+import AlertsPage from './pages/AlertsPage'
+import GuidePage from './pages/GuidePage'
 
 export default function App() {
   return (
     <Router>
       <AppProvider>
+        <LangProvider>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<MapPage />} />
+            <Route path="guia" element={<GuidePage />} />
+            <Route path="avisos" element={<AlertsPage />} />
             <Route path="reportar" element={<ReportPage />} />
             <Route path="comerc" element={<RewardsPage />} />
             <Route path="noticies" element={<NewsPage />} />
@@ -27,6 +33,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
+        </LangProvider>
       </AppProvider>
     </Router>
   )

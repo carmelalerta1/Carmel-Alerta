@@ -13,6 +13,14 @@
   }
   h1, h2, h3 { font-family: 'Plus Jakarta Sans', Inter, sans-serif; }
   ::selection { background: #ffdbd2; }
+  /* Accessibilitat: focus ben visible amb teclat */
+  :focus-visible { outline: 3px solid #1b3b6f; outline-offset: 2px; border-radius: 4px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .leaflet-fade-anim .leaflet-tile, .leaflet-zoom-anim .leaflet-zoom-animated { transition: none !important; }
 }
 
 .material-symbols-outlined {
