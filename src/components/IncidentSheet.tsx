@@ -2,6 +2,11 @@ import { catById, STATUS } from '../lib/categories'
 import { formatDistance } from '../lib/geo'
 import { t } from '../lib/i18n'
 import { incidentTitle, timeAgo } from '../lib/util'
+import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { useApp } from '../state/AppContext'
+import { daysBetween, fmtDays, statusDates } from '../lib/transparency'
+import { locale } from '../lib/i18n'
 import { POINTS } from '../data/api'
 import type { Incident, Status } from '../types'
 import Icon from './Icon'
@@ -31,6 +36,10 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
   const stepIdx = STEPS.findIndex((x) => x.s === i.status)
   const canSupport = ['verified', 'communicated', 'in_progress'].includes(i.status)
   const title = incidentTitle(i.description, cat.label)
+  const { events } = useApp()
+  const dates = useMemo(() => statusDates(i, events), [i, events])
+  const shortDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '')
+  const isOpen = ['verified', 'communicated', 'in_progress'].includes(i.status)
 
   let supportLabel = t('Donar suport (+{n} pts)', { n: POINTS.support })
   let disabled = false
@@ -99,9 +108,20 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
               {n > 0 && <span className={`absolute right-1/2 top-[7px] h-0.5 w-full ${n <= stepIdx ? 'bg-green-600' : 'bg-outline-variant'}`} />}
               <span className={`relative z-10 h-4 w-4 rounded-full border-2 ${n <= stepIdx ? 'border-green-600 bg-green-600' : 'border-outline-variant bg-white'}`} />
               <span className={`text-center font-caption text-caption ${n <= stepIdx ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`}>{st.label()}</span>
+              <span className="font-caption text-caption text-on-surface-variant">{shortDate(dates[st.s])}</span>
             </li>
           ))}
         </ol>
+      )}
+
+      {(isOpen || (i.status === 'solved' && dates.solved)) && (
+        <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-surface-container-low px-3 py-2 font-body-sm text-body-sm">
+          <Icon name="schedule" className="!text-[16px] text-secondary" />
+          {i.status === 'solved' && dates.solved
+            ? t('Solucionada en {d}', { d: fmtDays(daysBetween(i.created_at, dates.solved), t) })
+            : t('Fa {d} que espera', { d: fmtDays(daysBetween(i.created_at, Date.now()), t) })}
+          <Link to="/transparencia" className="ml-auto font-label-md text-label-md text-secondary underline">{t('Estadístiques')}</Link>
+        </p>
       )}
 
       {i.description && i.description.length > 70 && (

@@ -86,6 +86,10 @@ export function createLocalApi(): Api {
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
     },
 
+    async listEvents() {
+      return [...(db.events ?? [])]
+    },
+
     async createIncident(n) {
       const u = needMe()
       if (u.suspended_until && new Date(u.suspended_until) > new Date()) {
@@ -146,6 +150,7 @@ export function createLocalApi(): Api {
         }
       }
       inc.updated_at = now
+      if (PUBLIC_STATUSES.includes(inc.status)) (db.events ??= []).push({ incident_id: inc.id, status: inc.status, created_at: now })
       persist()
     },
 

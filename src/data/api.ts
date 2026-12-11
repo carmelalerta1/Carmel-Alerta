@@ -1,5 +1,5 @@
 import type {
-  Incident, ModAction, NewIncident, Notice, NoticeImage, Profile, Redemption, Reward, Status,
+  Incident, IncidentEvent, ModAction, NewIncident, Notice, NoticeImage, Profile, Redemption, Reward, Status,
 } from '../types'
 
 export const POINTS = { verified: 50, support: 5, fake: 100 }
@@ -12,6 +12,8 @@ export interface Api {
   signIn(a: { email: string; password: string }): Promise<Profile>
   signOut(): Promise<void>
   listIncidents(): Promise<Incident[]>
+  /** Historial de canvis d'estat públics (buit si encara no hi ha la taula) */
+  listEvents(): Promise<IncidentEvent[]>
   createIncident(n: NewIncident): Promise<void>
   support(id: string): Promise<void>
   moderate(id: string, action: ModAction, opts?: { status?: Status; reason?: string }): Promise<void>

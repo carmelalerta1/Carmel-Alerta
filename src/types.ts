@@ -36,6 +36,13 @@ export interface Incident {
   updated_at: string
 }
 
+/** Moment en què una incidència va passar a un estat públic */
+export interface IncidentEvent {
+  incident_id: string
+  status: Status
+  created_at: string
+}
+
 export interface NewIncident {
   /** Identificador generat al client (evita duplicats en reintentar l'enviament) */
   id?: string

@@ -58,6 +58,12 @@ Idea original (resumen del documento de Víctor):
 - **Resumen semanal** (`src/lib/digest.ts`, `WeeklyDigest`): tarjeta en Notícies y Avisos, calculada en el dispositivo (nuevas verificadas en 7 días, solucionadas por `updated_at`, abiertas, la más apoyada) con botón de compartir. No hay correo ni push semanal: eso necesita backend (Edge Function programada + proveedor de correo).
 - `support_incident` no toca `updated_at`, así que "solucionadas esta semana" solo cuenta cambios de estado reales.
 
+## Transparencia y cierre del ciclo
+- `/transparencia` (`TransparencyPage`, `src/lib/transparency.ts`): % resueltas, tiempo típico (mediana) hasta comunicar al Ayuntamiento y hasta resolver, las que llevan >30 días, resolución por categoría y las 5 que más esperan. En la ficha de cada incidencia, fecha bajo cada paso y "Solucionada en X días" / "Lleva X días esperando".
+- **Requiere migración en Supabase**: `supabase/migrations/20261211_incident_events.sql` (tabla `incident_events` + trigger que registra cada cambio de estado público + relleno inicial con el estado actual). Es solo aditiva; ya está también al final de `schema.sql`. Mientras no se aplique, la app funciona igual y usa `updated_at` como fecha del estado actual (no hay fechas de pasos intermedios).
+- Las incidencias anteriores a la migración solo tienen la fecha de su último cambio.
+- Pendiente: el moderador marca "comunicada" a mano; no hay integración con el sistema del Ayuntamiento (IRIS / Línia Barcelona).
+
 ## Cómo arrancar
     npm install
     npm run dev
