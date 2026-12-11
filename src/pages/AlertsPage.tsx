@@ -6,9 +6,10 @@ import { incidentTitle, timeAgo } from '../lib/util'
 import { t } from '../lib/i18n'
 import { notificationsSupported } from '../lib/pwa'
 import Icon from '../components/Icon'
+import WeeklyDigest from '../components/WeeklyDigest'
 
 export default function AlertsPage() {
-  const { user, notifs, unread, incidents, follows, toggleFollow, readAllNotifs, toast } = useApp()
+  const { user, queued, cancelQueued, notifs, unread, incidents, follows, toggleFollow, readAllNotifs, toast } = useApp()
   const nav = useNavigate()
   const [perm, setPerm] = useState<NotificationPermission | 'unsupported'>(
     notificationsSupported() ? Notification.permission : 'unsupported',
@@ -37,6 +38,30 @@ export default function AlertsPage() {
           {t("T'avisem quan una incidència teva o una que segueixes canvia d'estat: verificada, comunicada a l'Ajuntament, en procés o solucionada.")}
         </p>
       </div>
+
+      {queued.length > 0 && (
+        <section aria-labelledby="queue-h" className="rounded-xl border-l-4 border-primary bg-white p-4 shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]">
+          <h2 id="queue-h" className="flex items-center gap-2 font-headline-sm text-headline-sm">
+            <Icon name="cloud_off" className="text-primary" /> {t("Pendents d'enviar")}
+          </h2>
+          <p className="mt-1 text-body-sm text-on-surface-variant">{t("Es guarden al dispositiu i s'enviaran soles quan hi hagi connexió.")}</p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {queued.map((q) => (
+              <li key={q.id} className="flex items-center gap-3 rounded-lg bg-surface-container p-3">
+                <Icon name={catById(q.category).icon} className="text-secondary" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-label-lg text-label-lg">{incidentTitle(q.description, catById(q.category).label)}</span>
+                  <span className="block truncate font-caption text-caption text-on-surface-variant">{q.address || timeAgo(q.queuedAt)}</span>
+                </span>
+                <button onClick={() => { if (window.confirm(t('Descartar aquesta denúncia pendent?'))) cancelQueued(q.id) }}
+                  className="h-10 rounded-lg bg-error-container px-3 font-label-md text-label-md text-on-error-container">{t('Descarta')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <WeeklyDigest />
 
       {perm !== 'unsupported' && (
         <section className="rounded-xl bg-white p-4 shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]">

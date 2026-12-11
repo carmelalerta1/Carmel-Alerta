@@ -95,7 +95,7 @@ export function createLocalApi(): Api {
       const photo_url = n.photo ? await blobToDataUrl(n.photo) : null
       const now = new Date().toISOString()
       db.incidents.push({
-        id: uid(), category: n.category, description: n.description.trim(), address: n.address.trim(),
+        id: n.id ?? uid(), category: n.category, description: n.description.trim(), address: n.address.trim(),
         lat: n.lat, lng: n.lng, photo_url, status: 'pending', author_id: u.id, author_name: u.username,
         supports: 0, reject_reason: null, created_at: now, updated_at: now,
       })

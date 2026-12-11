@@ -37,6 +37,8 @@ export interface Incident {
 }
 
 export interface NewIncident {
+  /** Identificador generat al client (evita duplicats en reintentar l'enviament) */
+  id?: string
   category: CategoryId
   description: string
   address: string
