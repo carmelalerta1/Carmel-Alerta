@@ -32,9 +32,9 @@ Idea original (resumen del documento de Víctor):
 
 ## Despliegue
 - GitHub: `victormh768-sketch/Carmel-Alerta` (rama `main`).
-- Vercel: proyecto `carmel-alerta`, conectado al repo, producción en `carmel-alerta.vercel.app`, modo demo. Detecta Vite solo; `vercel.json` reescribe a `index.html`.
+- Vercel: proyecto `carmel-alerta`, conectado al repo, producción en `carmel-alerta-gamma.vercel.app`, **con Supabase real** (variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` puestas). Detecta Vite solo; `vercel.json` reescribe a `index.html`.
 - Si Vercel pide login al abrir la URL, es la protección por defecto: Settings → Deployment Protection → Vercel Authentication.
-- Al mover de cuenta: transferir el repo en GitHub y volver a importarlo en Vercel (vercel.com/new). No hay variables de entorno que copiar mientras siga en modo demo.
+- Al mover de cuenta: transferir el repo en GitHub y volver a importarlo en Vercel (vercel.com/new). Hay que copiar las dos variables `VITE_SUPABASE_*` al nuevo proyecto de Vercel.
 
 ## Cosas que conviene saber
 - Los comercios y premios (`src/data/seed.ts` y `supabase/schema.sql`) son de ejemplo. El sorteo solo está anunciado ("Aviat").
@@ -44,7 +44,7 @@ Idea original (resumen del documento de Víctor):
 - El zip original del diseño de Stitch no está en el repo; hay que pedirlo a Víctor si se necesita.
 
 ## Pendiente y siguientes pasos
-1. Crear el proyecto de Supabase, ejecutar `supabase/schema.sql`, poner las dos variables en Vercel y hacerse moderador (`update public.profiles set is_moderator = true where username = '...'`). Probar el flujo completo con datos reales.
+1. Supabase y Vercel ya están conectados. Falta probar el flujo completo con datos reales (alta, denuncia con foto, moderación, apoyo).
 2. Conseguir 2 o 3 comercios reales del Carmel y sustituir los premios de ejemplo.
 3. Sembrar el mapa con incidencias reales antes de lanzar (un mapa vacío no motiva).
 4. Notificaciones push reales y seguimiento sincronizado entre dispositivos (hoy es local, ver arriba).
@@ -52,6 +52,11 @@ Idea original (resumen del documento de Víctor):
 6. IA de verificación (opcional, después de validar que los vecinos participan).
 7. Revisar requisitos legales de sorteos en España y RGPD (fotos y ubicaciones) antes de lanzar.
 8. Modelo de negocio: comercios que pagan por visibilidad y premios; plan de replicación a otros barrios.
+
+## Cola sin conexión y resumen semanal
+- **Denuncias sin cobertura** (`src/lib/outbox.ts`, `AppContext.submitReport/flushOutbox`): solo con Supabase. Si falla la red al enviar, la denuncia (con foto) se guarda en IndexedDB y se reenvía sola al volver `online`, al abrir la app y cada 60 s. Se ve y se puede descartar en `/avisos`. El `id` lo genera el cliente (también para la ruta de la foto), así que un reintento tras perder la respuesta no duplica (23505 se trata como éxito). Si el error no es de red (cuenta suspendida, etc.) se descarta y se avisa. Limitación: solo funciona con la app abierta; no hay Background Sync del service worker.
+- **Resumen semanal** (`src/lib/digest.ts`, `WeeklyDigest`): tarjeta en Notícies y Avisos, calculada en el dispositivo (nuevas verificadas en 7 días, solucionadas por `updated_at`, abiertas, la más apoyada) con botón de compartir. No hay correo ni push semanal: eso necesita backend (Edge Function programada + proveedor de correo).
+- `support_incident` no toca `updated_at`, así que "solucionadas esta semana" solo cuenta cambios de estado reales.
 
 ## Cómo arrancar
     npm install

@@ -7,6 +7,7 @@ import Icon from '../components/Icon'
 import { t } from '../lib/i18n'
 import NoticeBody from '../components/NoticeBody'
 import { resizeImage } from '../lib/image'
+import WeeklyDigest from '../components/WeeklyDigest'
 
 export default function NewsPage() {
   const { api, incidents, user, act } = useApp()
@@ -77,6 +78,8 @@ export default function NewsPage() {
           ))}
         </div>
       </section>
+
+      <WeeklyDigest />
 
       <section className="flex flex-col gap-3">
         {notices.length === 0 && <p className="text-body-md text-on-surface-variant">{t('Encara no hi ha avisos.')}</p>}

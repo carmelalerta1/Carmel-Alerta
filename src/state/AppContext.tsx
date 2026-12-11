@@ -9,6 +9,9 @@ import {
   loadFollow, markAllRead, saveFollow, syncFollow, toggleFollowState, type FollowState, type Notif,
 } from '../lib/follow'
 import { systemNotify } from '../lib/pwa'
+import { isNetworkError, outboxAdd, outboxList, outboxRemove, type QueuedReport } from '../lib/outbox'
+import { uid } from '../lib/util'
+import type { NewIncident } from '../types'
 
 interface AppCtx {
   api: Api
@@ -28,6 +31,11 @@ interface AppCtx {
   locate: () => Promise<LatLng | null>
   toggleFollow: (i: Incident) => void
   readAllNotifs: () => void
+  /** Denúncies guardades al dispositiu a l'espera de connexió */
+  queued: QueuedReport[]
+  /** Envia la denúncia; si no hi ha connexió la guarda i l'enviarà sola. */
+  submitReport: (n: NewIncident) => Promise<'sent' | 'queued' | undefined>
+  cancelQueued: (id: string) => Promise<void>
 }
 
 const Ctx = createContext<AppCtx>(null as unknown as AppCtx)
@@ -53,6 +61,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [offline, setOffline] = useState(false)
   const [follow, setFollow] = useState<FollowState | null>(null)
   const followRef = useRef<FollowState | null>(null)
+  const [queued, setQueued] = useState<QueuedReport[]>([])
+  const flushing = useRef(false)
   const timer = useRef<number>()
 
   const toast = useCallback((m: string) => {
@@ -178,6 +188,86 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setFollow(next)
   }, [userId])
 
+  const reloadQueue = useCallback(async () => {
+    if (!userId) { setQueued([]); return }
+    try { setQueued(await outboxList(userId)) } catch { setQueued([]) }
+  }, [userId])
+  useEffect(() => { reloadQueue() }, [reloadQueue])
+
+  const flushOutbox = useCallback(async () => {
+    if (!api || !userId || api.mode !== 'supabase' || flushing.current || !navigator.onLine) return
+    flushing.current = true
+    let sent = 0
+    try {
+      for (const r of await outboxList(userId)) {
+        const { userId: _u, queuedAt: _q, ...rep } = r
+        try {
+          await api.createIncident(rep)
+          await outboxRemove(r.id)
+          sent++
+        } catch (e) {
+          if (isNetworkError(e)) break
+          // Error definitiu (p. ex. compte suspès): es descarta perquè no bloquegi la cua.
+          await outboxRemove(r.id)
+          toast(t("Una denúncia pendent no s'ha pogut enviar: {m}", { m: (e as Error).message }))
+        }
+      }
+    } finally {
+      flushing.current = false
+    }
+    await reloadQueue()
+    if (sent > 0) {
+      toast(sent === 1 ? t("S'ha enviat la denúncia que tenies pendent") : t("S'han enviat {n} denúncies pendents", { n: sent }))
+      await refreshWith(api).catch(() => undefined)
+    }
+  }, [api, userId, reloadQueue, refreshWith, toast])
+
+  useEffect(() => {
+    flushOutbox()
+    window.addEventListener('online', flushOutbox)
+    document.addEventListener('visibilitychange', flushOutbox)
+    const id = window.setInterval(flushOutbox, POLL_MS)
+    return () => {
+      window.removeEventListener('online', flushOutbox)
+      document.removeEventListener('visibilitychange', flushOutbox)
+      window.clearInterval(id)
+    }
+  }, [flushOutbox])
+
+  const submitReport = useCallback(
+    async (n: NewIncident): Promise<'sent' | 'queued' | undefined> => {
+      if (!api) return undefined
+      const id = n.id ?? uid()
+      const queue = async () => {
+        if (!userId) throw new Error(t('Cal iniciar sessió'))
+        await outboxAdd({ ...n, id, userId, queuedAt: new Date().toISOString() })
+        await reloadQueue()
+        toast(t("Sense connexió: la denúncia es guarda al dispositiu i s'enviarà sola quan tornis a tenir cobertura."))
+        return 'queued' as const
+      }
+      try {
+        if (api.mode === 'supabase' && !navigator.onLine) return await queue()
+        await api.createIncident({ ...n, id })
+        await refreshWith(api)
+        toast(t('Gràcies! Un moderador la revisarà aviat.'))
+        return 'sent'
+      } catch (e) {
+        if (api.mode === 'supabase' && isNetworkError(e)) {
+          try { return await queue() } catch (e2) { toast((e2 as Error).message); return undefined }
+        }
+        toast((e as { message?: string })?.message ?? t('Alguna cosa ha fallat'))
+        return undefined
+      }
+    },
+    [api, userId, reloadQueue, refreshWith, toast],
+  )
+
+  const cancelQueued = useCallback(async (id: string) => {
+    await outboxRemove(id).catch(() => undefined)
+    await reloadQueue()
+    toast(t('Denúncia pendent descartada'))
+  }, [reloadQueue, toast])
+
   const follows = useMemo(() => new Set(follow?.follows ?? []), [follow])
   const notifs = follow?.notifs ?? []
   const unread = notifs.filter((n) => !n.read).length
@@ -195,7 +285,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider
       value={{
         api, user, incidents, position, toastMsg, offline, notifs, unread, follows,
-        toast, refresh, act, locate, toggleFollow, readAllNotifs,
+        toast, refresh, act, locate, toggleFollow, readAllNotifs, queued, submitReport, cancelQueued,
       }}
     >
       {children}

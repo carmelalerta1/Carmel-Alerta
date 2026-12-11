@@ -11,7 +11,7 @@ import Icon from '../components/Icon'
 import LocationPicker from '../components/LocationPicker'
 
 export default function ReportPage() {
-  const { api, user, incidents, act, locate, toast } = useApp()
+  const { user, incidents, submitReport, locate, toast } = useApp()
   const nav = useNavigate()
   const [photo, setPhoto] = useState<Blob | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -77,12 +77,9 @@ export default function ReportPage() {
   const submit = async () => {
     if (!ready || !category) return
     setBusy(true)
-    const ok = await act(async () => {
-      await api.createIncident({ category, description, address, lat: loc.lat, lng: loc.lng, photo })
-      return true
-    }, t('Gràcies! Un moderador la revisarà aviat.'))
+    const r = await submitReport({ category, description, address, lat: loc.lat, lng: loc.lng, photo })
     setBusy(false)
-    if (ok) nav('/')
+    if (r) nav(r === 'queued' ? '/avisos' : '/')
   }
 
   const input =

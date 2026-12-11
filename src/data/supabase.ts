@@ -72,18 +72,27 @@ export function createSupabaseApi(url: string, key: string): Api {
     async createIncident(n) {
       const { data: { session } } = await sb.auth.getSession()
       if (!session) throw new Error(t('Cal iniciar sessió'))
+      const id = n.id ?? uid()
       let photo_url: string | null = null
       if (n.photo) {
-        const path = `${session.user.id}/${uid()}.jpg`
+        const path = `${session.user.id}/${id}.jpg`
         const up = await sb.storage.from('incident-photos').upload(path, n.photo, { contentType: 'image/jpeg' })
-        if (up.error) fail(up.error)
+        // «ja existeix»: la foto d'un intent anterior ja hi és
+        if (up.error && !/already exists|duplicate/i.test(up.error.message ?? '')) {
+          if (/Failed to fetch|NetworkError|Load failed/i.test(up.error.message ?? '')) throw new TypeError(up.error.message)
+          fail(up.error)
+        }
         photo_url = sb.storage.from('incident-photos').getPublicUrl(path).data.publicUrl
       }
       const { error } = await sb.from('incidents').insert({
-        author_id: session.user.id, category: n.category, description: n.description.trim(),
+        id, author_id: session.user.id, category: n.category, description: n.description.trim(),
         address: n.address.trim(), lat: n.lat, lng: n.lng, photo_url,
       })
-      if (error) fail(error)
+      // 23505: ja s'havia enviat (resposta perduda en un reintent) → és un èxit
+      if (error && (error as { code?: string }).code !== '23505') {
+        if (/Failed to fetch|NetworkError|Load failed/i.test(error.message ?? '')) throw new TypeError(error.message)
+        fail(error)
+      }
     },
 
     async support(id) {
