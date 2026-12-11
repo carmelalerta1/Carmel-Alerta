@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Incident, Notice, Profile, Redemption, Reward } from '../types'
+import type { Incident, IncidentEvent, Notice, Profile, Redemption, Reward } from '../types'
 import { uid } from '../lib/util'
 import type { Api } from './api'
 import { t } from '../lib/i18n'
@@ -67,6 +67,11 @@ export function createSupabaseApi(url: string, key: string): Api {
         author_name: r.author_name || 'Veí', supports: r.supports, supported_by_me: mine.has(r.id),
         reject_reason: r.reject_reason, created_at: r.created_at, updated_at: r.updated_at,
       }))
+    },
+
+    async listEvents() {
+      const { data, error } = await sb.from('incident_events').select('incident_id,status,created_at').order('created_at', { ascending: true }).limit(5000)
+      return error ? [] : ((data ?? []) as IncidentEvent[])
     },
 
     async createIncident(n) {

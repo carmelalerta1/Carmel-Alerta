@@ -2,7 +2,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react'
 import { loadApi, type Api } from '../data/api'
-import type { Incident, LatLng, Profile } from '../types'
+import type { Incident, IncidentEvent, LatLng, Profile } from '../types'
 import { t } from '../lib/i18n'
 import { STATUS } from '../lib/categories'
 import {
@@ -17,6 +17,8 @@ interface AppCtx {
   api: Api
   user: Profile | null
   incidents: Incident[]
+  /** Historial de canvis d'estat (per al seguiment i les estadístiques) */
+  events: IncidentEvent[]
   position: LatLng | null
   toastMsg: string | null
   /** True quan es mostren dades guardades perquè no hi ha connexió */
@@ -55,6 +57,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [api, setApi] = useState<Api | null>(null)
   const [user, setUser] = useState<Profile | null>(null)
   const [incidents, setIncidents] = useState<Incident[]>([])
+  const [events, setEvents] = useState<IncidentEvent[]>([])
   const [position, setPosition] = useState<LatLng | null>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -100,6 +103,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       list = cached
       setOffline(true)
     }
+    setEvents(await a.listEvents().catch(() => []))
     setUser(u)
     setIncidents(list)
     applyFollow(u, list)
@@ -284,7 +288,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider
       value={{
-        api, user, incidents, position, toastMsg, offline, notifs, unread, follows,
+        api, user, incidents, events, position, toastMsg, offline, notifs, unread, follows,
         toast, refresh, act, locate, toggleFollow, readAllNotifs, queued, submitReport, cancelQueued,
       }}
     >
