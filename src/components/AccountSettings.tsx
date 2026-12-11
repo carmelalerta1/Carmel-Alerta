@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../state/AppContext'
+import { t } from '../lib/i18n'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -19,7 +20,7 @@ function readToken(): string | null {
 
 async function call(path: string, method: string, body?: unknown): Promise<any> {
   const token = readToken()
-  if (!token) throw new Error('Torna a iniciar sessió.')
+  if (!token) throw new Error(t('Torna a iniciar sessió.'))
   const r = await fetch(`${url}${path}`, {
     method,
     headers: { apikey: key!, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -28,8 +29,8 @@ async function call(path: string, method: string, body?: unknown): Promise<any> 
   const text = await r.text()
   let json: any = null
   try { json = text ? JSON.parse(text) : null } catch { json = null }
-  if (r.status === 401) throw new Error('Torna a iniciar sessió.')
-  if (!r.ok) throw new Error(json?.message ?? json?.msg ?? json?.error_description ?? 'No s’ha pogut fer. Torna-ho a provar.')
+  if (r.status === 401) throw new Error(t('Torna a iniciar sessió.'))
+  if (!r.ok) throw new Error(json?.message ?? json?.msg ?? json?.error_description ?? t('No s’ha pogut fer. Torna-ho a provar.'))
   return json
 }
 
@@ -52,7 +53,7 @@ export default function AccountSettings() {
       await call('/rest/v1/rpc/change_username', 'POST', { p_username: name })
       setName('')
       await refresh()
-      toast('Nom d’usuari canviat.')
+      toast(t('Nom d’usuari canviat.'))
     } catch (e) {
       toast((e as Error).message)
     } finally {
@@ -63,7 +64,7 @@ export default function AccountSettings() {
   const changeEmail = async () => {
     const v = email.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
-      toast('Escriu un correu vàlid.')
+      toast(t('Escriu un correu vàlid.'))
       return
     }
     setBusy('email')
@@ -71,7 +72,7 @@ export default function AccountSettings() {
       await api.getUser()
       await call('/auth/v1/user', 'PUT', { email: v })
       setEmail('')
-      toast('T’hem enviat un correu de confirmació. Obre l’enllaç (pot ser als dos correus) per acabar el canvi.')
+      toast(t('T’hem enviat un correu de confirmació. Obre l’enllaç (pot ser als dos correus) per acabar el canvi.'))
     } catch (e) {
       toast((e as Error).message)
     } finally {
@@ -80,10 +81,10 @@ export default function AccountSettings() {
   }
 
   const deleteAccount = async () => {
-    if (!window.confirm('Vols esborrar el teu compte? Es perdran els punts, les teves incidències, fotos i vals. No es pot desfer.')) return
-    const typed = window.prompt('Per confirmar, escriu ESBORRAR')
-    if (typed?.trim().toUpperCase() !== 'ESBORRAR') {
-      toast('No s’ha esborrat res.')
+    if (!window.confirm(t('Vols esborrar el teu compte? Es perdran els punts, les teves incidències, fotos i vals. No es pot desfer.'))) return
+    const typed = window.prompt(t('Per confirmar, escriu ESBORRAR'))
+    if (typed?.trim().toUpperCase() !== t('ESBORRAR')) {
+      toast(t('No s’ha esborrat res.'))
       return
     }
     setBusy('delete')
@@ -106,21 +107,21 @@ export default function AccountSettings() {
 
   return (
     <div className="space-y-4">
-      <h2 className="font-headline-md text-headline-md">El meu compte</h2>
+      <h2 className="font-headline-md text-headline-md">{t('El meu compte')}</h2>
 
       <div className={`${card} space-y-3`}>
-        <label className="block text-sm">Canviar el nom d'usuari (3–20 caràcters)</label>
+        <label className="block text-sm">{t("Canviar el nom d'usuari (3–20 caràcters)")}</label>
         <input className={input} value={name} maxLength={20} placeholder={user.username} onChange={(e) => setName(e.target.value)} />
         <button type="button" className={primaryBtn} disabled={!!busy || name.trim().length < 3} onClick={saveName}>
-          Desar el nom
+          {t('Desar el nom')}
         </button>
       </div>
 
       <div className={`${card} space-y-3`}>
-        <label className="block text-sm">Canviar el correu del compte</label>
+        <label className="block text-sm">{t('Canviar el correu del compte')}</label>
         <input className={input} type="email" value={email} placeholder="nou@correu.com" onChange={(e) => setEmail(e.target.value)} />
         <button type="button" className={primaryBtn} disabled={!!busy || !email.trim()} onClick={changeEmail}>
-          Canviar el correu
+          {t('Canviar el correu')}
         </button>
       </div>
 
@@ -130,7 +131,7 @@ export default function AccountSettings() {
         disabled={!!busy}
         className="h-12 w-full rounded-lg border-[1.5px] border-error bg-white px-6 font-label-lg text-label-lg text-error disabled:opacity-50"
       >
-        Esborrar el meu compte i les meves dades
+        {t('Esborrar el meu compte i les meves dades')}
       </button>
     </div>
   )

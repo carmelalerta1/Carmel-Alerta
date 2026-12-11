@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { useApp } from '../state/AppContext'
+import { t } from '../lib/i18n'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-const messages: Record<string, string> = {
-  ok: 'Ja ets moderador!',
-  wrong: 'Codi incorrecte.',
-  wait: "Massa intents. Torna-ho a provar d'aquí a una hora.",
-  login: 'Torna a iniciar sessió.',
-}
+const messages = (): Record<string, string> => ({
+  ok: t('Ja ets moderador!'),
+  wrong: t('Codi incorrecte.'),
+  wait: t("Massa intents. Torna-ho a provar d'aquí a una hora."),
+  login: t('Torna a iniciar sessió.'),
+})
 
 async function claim(code: string): Promise<string> {
   const ref = new URL(url!).hostname.split('.')[0]
@@ -37,17 +38,17 @@ export default function ModeratorCode() {
     setBusy(true)
     try {
       const result = await claim(code)
-      toast(messages[result] ?? "No s'ha pogut comprovar el codi.")
+      toast(messages()[result] ?? t("No s'ha pogut comprovar el codi."))
       if (result === 'ok') await refresh()
     } catch {
-      toast("No s'ha pogut comprovar el codi. Revisa la connexió.")
+      toast(t("No s'ha pogut comprovar el codi. Revisa la connexió."))
     }
     setBusy(false)
   }
 
   return (
     <form onSubmit={submit} className="rounded-lg border border-[#D1D5DB] bg-white p-4">
-      <label htmlFor="mod-code" className="mb-2 block font-semibold">Tens un codi de moderador?</label>
+      <label htmlFor="mod-code" className="mb-2 block font-semibold">{t('Tens un codi de moderador?')}</label>
       <div className="flex gap-2">
         <input
           id="mod-code"
@@ -57,10 +58,10 @@ export default function ModeratorCode() {
           value={code}
           onChange={(e) => setCode(e.target.value)}
           className="h-12 min-w-0 flex-1 rounded-lg border border-[#D1D5DB] px-3"
-          placeholder="Codi"
+          placeholder={t('Codi')}
         />
         <button type="submit" disabled={busy} className="h-12 rounded-lg bg-primary px-4 text-on-primary disabled:opacity-50">
-          Activar
+          {t('Activar')}
         </button>
       </div>
     </form>

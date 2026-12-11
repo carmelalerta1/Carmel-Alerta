@@ -1,4 +1,5 @@
 import type { LatLng } from '../types'
+import { getLang, t } from './i18n'
 
 export const CARMEL_CENTER: LatLng = { lat: 41.4195, lng: 2.1545 }
 
@@ -26,8 +27,33 @@ export function distanceM(a: LatLng, b: LatLng): number {
 }
 
 export function formatDistance(m: number): string {
-  if (m < 1000) return `A ${Math.round(m / 10) * 10} m de tu`
-  return `A ${(m / 1000).toFixed(1).replace('.', ',')} km de tu`
+  if (m < 1000) return t('A {d} m de tu', { d: Math.max(10, Math.round(m / 10) * 10) })
+  return t('A {d} km de tu', { d: (m / 1000).toFixed(1).replace('.', getLang() === 'en' ? '.' : ',') })
+}
+
+export function shortDistance(m: number): string {
+  if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`
+  return `${(m / 1000).toFixed(1).replace('.', getLang() === 'en' ? '.' : ',')} km`
+}
+
+/** Cerca una adreça o lloc dins del barri amb Nominatim (OpenStreetMap). Falla en silencio. */
+export async function searchAddress(q: string): Promise<(LatLng & { name: string }) | null> {
+  try {
+    const { west, north, east, south } = CARMEL_BOUNDS
+    const url =
+      'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ca&bounded=1' +
+      `&viewbox=${west},${north},${east},${south}&q=${encodeURIComponent(q + ', Barcelona')}`
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const list = await res.json()
+    const r = list?.[0]
+    if (!r) return null
+    const p = { lat: Number(r.lat), lng: Number(r.lon) }
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return null
+    return { ...p, name: String(r.name || r.display_name || q).split(',')[0] }
+  } catch {
+    return null
+  }
 }
 
 /** Dirección aproximada con Nominatim (OpenStreetMap). Falla en silencio. */

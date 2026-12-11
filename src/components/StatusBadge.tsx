@@ -7,7 +7,7 @@ export default function StatusBadge({ status, short = false }: { status: Status;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label-sm text-label-sm uppercase ${s.cls}`}>
       <Icon name={s.icon} fill className="!text-[14px]" />
-      {short ? s.label.split(' ')[0] : s.label}
+      {short ? s.short : s.label}
     </span>
   )
 }

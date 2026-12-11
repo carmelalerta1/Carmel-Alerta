@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../state/AppContext'
+import { t } from '../lib/i18n'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -25,18 +26,18 @@ export default function LeaveModerator() {
   if (!url || !key || !user?.is_moderator) return null
 
   const click = async () => {
-    if (!window.confirm('Vols deixar de ser moderador? Per tornar-ho a ser necessitaràs el codi.')) return
+    if (!window.confirm(t('Vols deixar de ser moderador? Per tornar-ho a ser necessitaràs el codi.'))) return
     setBusy(true)
     try {
       const result = await leave()
       if (result === 'ok') {
         await refresh()
-        toast('Ja no ets moderador.')
+        toast(t('Ja no ets moderador.'))
       } else {
-        toast('Torna a iniciar sessió.')
+        toast(t('Torna a iniciar sessió.'))
       }
     } catch {
-      toast("No s'ha pogut sortir del mode moderador.")
+      toast(t("No s'ha pogut sortir del mode moderador."))
     } finally {
       setBusy(false)
     }
@@ -49,7 +50,7 @@ export default function LeaveModerator() {
       disabled={busy}
       className="h-12 w-full rounded-lg border-[1.5px] border-primary bg-white px-6 font-label-lg text-label-lg text-primary disabled:opacity-50"
     >
-      Sortir del mode moderador
+      {t('Sortir del mode moderador')}
     </button>
   )
 }

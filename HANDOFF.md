@@ -18,6 +18,13 @@ Idea original (resumen del documento de Víctor):
 - Stack: React 18 + Vite + TypeScript + Tailwind 3 + Leaflet (OpenStreetMap) + React Router. Supabase opcional.
 - Funciona en móvil y en escritorio (breakpoint `lg`, 1024 px).
 - Hecho: mapa con pins y filtros, ficha con seguimiento de estados, "donar suport" (+5 pts), reporte (foto comprimida, GPS, dirección aproximada, categoría, descripción, aviso de duplicados a menos de 60 m), moderación manual (verificar +50, rechazar, marcar falsa −100 y 3 faltas = 30 días suspendido, cambiar estado, publicar avisos), comercio (saldo, niveles, canje con código), noticias (avisos + contadores de impacto), perfil.
+- Mejoras frente a "Barcelona a la Butxaca" (rama `millores-vs-butxaca`):
+  - **Seguimiento y avisos** (`src/lib/follow.ts`, `/avisos`): campanita en cada incidencia, las propias se siguen solas, bandeja con globo en la cabecera, avisos del sistema si el usuario los permite. Se guarda **en el dispositivo** (localStorage, por usuario) y se detecta comparando estados cada 60 s o al volver a la pestaña; no hay push real ni sincronización entre dispositivos (haría falta backend: tabla de follows + Web Push).
+  - **Mapa y búsqueda** (`MapPage`, `IncidentList`): buscador de texto y de calle (Nominatim, acotado al Carmel), filtros por estado, orden (recientes, apoyos, cercanía), vista de lista en móvil, enlaces directos `/?inc=ID` (los usa "Compartir").
+  - **Guia del barri** (`/guia`, `src/data/opendata.ts`): últimas noticias, teléfonos útiles (112, 092, 061, 010) y capas de fuentes y refugios climáticos desde Open Data BCN. **El cargador de Open Data no se pudo probar contra la API real** (el entorno de desarrollo no llegaba al host): descubre el recurso por CKAN y detecta columnas por nombre; si falla, la Guia lo dice y ofrece reintentar. Comprobar en producción y, si hace falta, fijar los ids de dataset y recurso.
+  - **PWA**: `public/sw.js` (offline, tiles cacheados), manifest con iconos y accesos directos, banner de instalación, última lista de incidencias guardada para verla sin conexión. Sin conexión no se puede reportar.
+  - **Idiomas** (CA/ES/EN, `src/lib/i18n.tsx`): el texto fuente es el catalán y `t('...')` lo traduce con los diccionarios `i18n.es.ts` y `i18n.en.ts` (si falta, se ve en catalán). El contenido escrito por moderadores y los comercios del seed no se traducen.
+  - **Accesibilidad**: enlace "Salta al contingut", foco visible, título y foco por ruta, `aria-pressed` en filtros, diálogo con rol, alternativa en lista al mapa, `prefers-reduced-motion`. No se ha hecho una auditoría WCAG completa.
 - Las incidencias pendientes solo las ven su autor y los moderadores.
 - Dos modos de datos (`src/data/api.ts`):
   - **Demo** (sin variables de entorno): todo en `localStorage`, con incidencias de ejemplo. En el perfil hay un interruptor "mode moderador (demo)".
@@ -40,7 +47,7 @@ Idea original (resumen del documento de Víctor):
 1. Crear el proyecto de Supabase, ejecutar `supabase/schema.sql`, poner las dos variables en Vercel y hacerse moderador (`update public.profiles set is_moderator = true where username = '...'`). Probar el flujo completo con datos reales.
 2. Conseguir 2 o 3 comercios reales del Carmel y sustituir los premios de ejemplo.
 3. Sembrar el mapa con incidencias reales antes de lanzar (un mapa vacío no motiva).
-4. Notificaciones de cambios de estado (hoy el autor lo ve en su perfil).
+4. Notificaciones push reales y seguimiento sincronizado entre dispositivos (hoy es local, ver arriba).
 5. Sorteo real entre vecinos (1 tiquet por cada 100 puntos, ya anunciado).
 6. IA de verificación (opcional, después de validar que los vecinos participan).
 7. Revisar requisitos legales de sorteos en España y RGPD (fotos y ubicaciones) antes de lanzar.

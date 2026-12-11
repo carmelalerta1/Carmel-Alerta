@@ -1,19 +1,60 @@
-import { Outlet } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../state/AppContext'
+import { t } from '../lib/i18n'
 import Header from './Header'
 import BottomNav from './BottomNav'
+import InstallBanner from './InstallBanner'
+import Icon from './Icon'
+
+const TITLES: Record<string, string> = {
+  '/': 'Mapa',
+  '/guia': 'Guia del barri',
+  '/reportar': 'Nova incidència',
+  '/comerc': 'Comerç',
+  '/noticies': 'Notícies',
+  '/avisos': 'Avisos',
+  '/perfil': 'El meu perfil',
+  '/moderacio': 'Moderació',
+  '/acces': 'Entra',
+}
 
 export default function Layout() {
-  const { api, toastMsg } = useApp()
+  const { api, toastMsg, offline } = useApp()
+  const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const first = useRef(true)
+
+  // Accessibilitat: a cada canvi de pàgina s'actualitza el títol i el focus passa al contingut.
+  useEffect(() => {
+    const name = TITLES[pathname]
+    document.title = name ? `${t(name)} · CarmelAlerta` : 'CarmelAlerta'
+    if (first.current) { first.current = false; return }
+    main.current?.focus({ preventScroll: true })
+  }, [pathname])
+
   return (
     <div className="relative mx-auto flex h-full max-w-[480px] flex-col bg-surface shadow-[0_0_40px_rgba(27,59,111,0.14)] lg:max-w-none lg:shadow-none">
+      <a
+        href="#contingut"
+        className="absolute left-2 top-2 z-[4000] -translate-y-20 rounded-lg bg-primary px-4 py-2 font-label-lg text-label-lg text-on-primary focus:translate-y-0"
+      >
+        {t('Salta al contingut')}
+      </a>
       <Header />
-      {api.mode === 'local' && (
-        <div className="z-[1100] shrink-0 bg-tertiary-fixed px-gutter py-1 text-center font-label-sm text-label-sm text-on-tertiary-fixed-variant">
-          Mode demostració · les dades es guarden només en aquest dispositiu
+      {offline && (
+        <div role="status" className="z-[1100] flex shrink-0 items-center justify-center gap-1 bg-inverse-surface px-gutter py-1 text-center font-label-sm text-label-sm text-inverse-on-surface">
+          <Icon name="cloud_off" className="!text-[14px]" />
+          {t('Sense connexió · et mostrem les dades guardades')}
         </div>
       )}
-      <main className="relative min-h-0 flex-1 overflow-y-auto">
+      {api.mode === 'local' && (
+        <div className="z-[1100] shrink-0 bg-tertiary-fixed px-gutter py-1 text-center font-label-sm text-label-sm text-on-tertiary-fixed-variant">
+          {t('Mode demostració · les dades es guarden només en aquest dispositiu')}
+        </div>
+      )}
+      <InstallBanner />
+      <main id="contingut" ref={main} tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto outline-none">
         <Outlet />
       </main>
       <BottomNav />

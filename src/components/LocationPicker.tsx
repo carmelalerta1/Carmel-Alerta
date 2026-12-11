@@ -5,6 +5,7 @@ import { CARMEL_CENTER, clampToCarmel } from '../lib/geo'
 import type { LatLng } from '../types'
 import { MAX_BOUNDS, PREVIEW, TILES, TILE_ATTR } from './MapView'
 import Icon from './Icon'
+import { t } from '../lib/i18n'
 
 const pin = L.divIcon({
   className: '',
@@ -41,10 +42,10 @@ export default function LocationPicker({ initial, onConfirm, onClose }: Props) {
   )
 
   return (
-    <div className="fixed inset-0 z-[3000] mx-auto flex max-w-[480px] flex-col bg-surface lg:inset-auto lg:left-1/2 lg:top-1/2 lg:h-[660px] lg:w-[760px] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-2xl lg:shadow-[0_0_0_100vmax_rgba(0,0,0,0.4)]" role="dialog" aria-label="Ajusta la ubicació">
+    <div className="fixed inset-0 z-[3000] mx-auto flex max-w-[480px] flex-col bg-surface lg:inset-auto lg:left-1/2 lg:top-1/2 lg:h-[660px] lg:w-[760px] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2 lg:overflow-hidden lg:rounded-2xl lg:shadow-[0_0_0_100vmax_rgba(0,0,0,0.4)]" role="dialog" aria-label={t('Ajusta la ubicació')}>
       <div className="flex h-14 shrink-0 items-center justify-between px-gutter">
-        <h2 className="font-headline-sm text-headline-sm">Ajusta la ubicació</h2>
-        <button onClick={onClose} aria-label="Tanca" className="flex h-12 w-12 items-center justify-center">
+        <h2 className="font-headline-sm text-headline-sm">{t('Ajusta la ubicació')}</h2>
+        <button onClick={onClose} aria-label={t('Tanca')} className="flex h-12 w-12 items-center justify-center">
           <Icon name="close" />
         </button>
       </div>
@@ -64,13 +65,13 @@ export default function LocationPicker({ initial, onConfirm, onClose }: Props) {
       </div>
       <div className="shrink-0 p-gutter pb-[max(1rem,env(safe-area-inset-bottom))]">
         <p className="mb-3 text-center font-body-sm text-body-sm text-on-surface-variant">
-          Toca el mapa o arrossega el punt fins al lloc exacte.
+          {t('Toca el mapa o arrossega el punt fins al lloc exacte.')}
         </p>
         <button
           onClick={() => onConfirm(p)}
           className="h-12 w-full rounded-lg bg-primary font-label-lg text-label-lg text-on-primary active:bg-[#b83e1e]"
         >
-          Confirma la ubicació
+          {t('Confirma la ubicació')}
         </button>
       </div>
     </div>
