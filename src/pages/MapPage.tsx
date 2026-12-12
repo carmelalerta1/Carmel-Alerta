@@ -22,9 +22,9 @@ export default function MapPage() {
   const [params, setParams] = useSearchParams()
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
   const [q, setQ] = useState('')
-  const [statusF, setStatusF] = useState<StatusFilter>('all')
+  const [statusF, setStatusF] = useState<StatusFilter>(params.get('filtre') === 'meves' ? 'mine' : 'all')
   const [sort, setSort] = useState<Sort>('recent')
-  const [view, setView] = useState<'map' | 'list'>('map')
+  const [view, setView] = useState<'map' | 'list'>(params.get('vista') === 'llista' ? 'list' : 'map')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const [selId, setSelId] = useState<string | null>(null)
@@ -93,6 +93,14 @@ export default function MapPage() {
     const p = await locate()
     if (p) { setView('map'); setFocus({ ...p, key: `me-${Date.now()}` }) }
   }
+
+  // «A prop meu» des de la portada: llista ordenada per distància.
+  useEffect(() => {
+    if (params.get('ordre') !== 'prop') return
+    setSort('near')
+    locate().then((p) => { if (!p) setSort('recent') })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const changeSort = async (s: Sort) => {
     setSort(s)

@@ -8,7 +8,9 @@ import InstallBanner from './InstallBanner'
 import Icon from './Icon'
 
 const TITLES: Record<string, string> = {
-  '/': 'Mapa',
+  '/': 'Inici',
+  '/mapa': 'Mapa',
+  '/transparencia': 'Transparència',
   '/guia': 'Guia del barri',
   '/reportar': 'Nova incidència',
   '/comerc': 'Comerç',

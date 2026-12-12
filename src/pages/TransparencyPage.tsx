@@ -69,7 +69,7 @@ export default function TransparencyPage() {
               <ul className="mt-3 flex flex-col gap-2">
                 {s.longestWaiting.map(({ incident: i, days }) => (
                   <li key={i.id}>
-                    <Link to={`/?inc=${i.id}`} className="flex items-center gap-3 rounded-lg bg-surface-container p-3">
+                    <Link to={`/mapa?inc=${i.id}`} className="flex items-center gap-3 rounded-lg bg-surface-container p-3">
                       <Icon name={STATUS[i.status].icon} className="text-secondary" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-label-lg text-label-lg">{incidentTitle(i.description, catById(i.category).label)}</span>

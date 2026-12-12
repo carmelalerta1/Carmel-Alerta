@@ -18,7 +18,7 @@ export default function ModerationPage() {
       <div className="p-gutter text-center">
         <Icon name="lock" className="!text-[40px] text-on-surface-variant" />
         <p className="mt-2 text-body-md">{t('Aquesta secció és només per a moderadors.')}</p>
-        <Link to="/" className="mt-3 inline-block font-label-lg text-label-lg text-primary">{t('Tornar al mapa')}</Link>
+        <Link to="/mapa" className="mt-3 inline-block font-label-lg text-label-lg text-primary">{t('Tornar al mapa')}</Link>
       </div>
     )
   }

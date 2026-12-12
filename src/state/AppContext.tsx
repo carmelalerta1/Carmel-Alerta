@@ -85,7 +85,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       systemNotify(
         n.mine ? t('La teva incidència ha canviat') : t('Una incidència que segueixes ha canviat'),
         `${n.title} → ${STATUS[n.status].label}`,
-        `/?inc=${n.incidentId}`,
+        `/mapa?inc=${n.incidentId}`,
       )
     }
   }, [])
