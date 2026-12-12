@@ -92,6 +92,15 @@ export default function GuidePage() {
         <Icon name="chevron_right" />
       </Link>
 
+      <Link to="/serveis" className={`${card} flex items-center gap-3`}>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name="local_pharmacy" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-label-lg text-label-lg">{t('Serveis a prop teu')}</span>
+          <span className="block text-body-sm text-on-surface-variant">{t('Farmàcies, biblioteques, centres cívics i més.')}</span>
+        </span>
+        <Icon name="chevron_right" />
+      </Link>
+
       <Link to="/com-arribar" className={`${card} flex items-center gap-3`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name="directions_transit" /></span>
         <span className="min-w-0 flex-1">

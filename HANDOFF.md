@@ -105,3 +105,6 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 
 ## Informe del barri (`/informe`)
 `src/lib/report.ts` + `src/pages/NeighbourhoodReportPage.tsx` (enllaçat des de Transparència). Períodes: aquest mes / mes passat / 90 dies. Mostra incidències noves, resoltes, temps típic, carrers amb més incidències (agrupats pel text de l'adreça abans de la coma, sense número), tipus, i les 5 pendents més antigues de tot el barri. Botó d'imprimir/PDF (`window.print`, la barra de navegació queda tal qual) i copiar resum. Només dades verificades; sense migracions.
+
+## Serveis a prop teu (`/serveis`)
+`src/lib/services.ts` + `src/pages/ServicesPage.tsx`. Una sola consulta Overpass (OpenStreetMap, amb mirall de reserva) per al barri + marge; categories: farmàcies, salut, biblioteques, centres cívics, mercats, jocs infantils, Bicing, cinemes, comissaries, benzineres. Es guarda a localStorage 7 dies (`carmel-alerta:services:v1`) i s'usa com a reserva si la xarxa falla. Ordenat per distància a la posició de l'usuari (o al centre del Carmel). «Com s'hi va» obre indicacions d'OpenStreetMap. Probat només amb respostes simulades; no s'ha provat contra Overpass real des del sandbox. Dades col·laboratives: poden estar incompletes (es diu a la pàgina).
