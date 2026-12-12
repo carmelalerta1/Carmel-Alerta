@@ -14,6 +14,8 @@ export interface Api {
   listIncidents(): Promise<Incident[]>
   /** Historial de canvis d'estat públics (buit si encara no hi ha la taula) */
   listEvents(): Promise<IncidentEvent[]>
+  /** Desa la subscripció push d'aquest dispositiu al compte actual (mode demo: no fa res) */
+  savePushSubscription(s: { endpoint: string; p256dh: string; auth: string; lang: string }): Promise<void>
   createIncident(n: NewIncident): Promise<void>
   support(id: string): Promise<void>
   moderate(id: string, action: ModAction, opts?: { status?: Status; reason?: string }): Promise<void>
