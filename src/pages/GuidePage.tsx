@@ -83,6 +83,15 @@ export default function GuidePage() {
         </p>
       </div>
 
+      <Link to="/reciclar" className={`${card} flex items-center gap-3`}>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name="recycling" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-label-lg text-label-lg">{t('Què vols reciclar?')}</span>
+          <span className="block text-body-sm text-on-surface-variant">{t('Digues què vols llençar i et diem on va.')}</span>
+        </span>
+        <Icon name="chevron_right" />
+      </Link>
+
       <section aria-labelledby="g-agenda">
         <div className="mb-2 flex items-baseline justify-between">
           <h2 id="g-agenda" className="font-headline-md text-headline-md">{t('Agenda i novetats')}</h2>

@@ -11,6 +11,7 @@ const TITLES: Record<string, string> = {
   '/': 'Inici',
   '/mapa': 'Mapa',
   '/transparencia': 'Transparència',
+  '/reciclar': 'Què vols reciclar?',
   '/guia': 'Guia del barri',
   '/reportar': 'Nova incidència',
   '/comerc': 'Comerç',
