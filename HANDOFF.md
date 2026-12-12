@@ -85,6 +85,10 @@ Idea original (resumen del documento de Víctor):
 - No incluye direcciones de Puntos Verdes del Carmel (la página oficial no las listaba): pendiente, mejor con datos abiertos o confirmándolo con el Ayuntamiento.
 - Enlazado desde la portada (sustituye al atajo de Perfil, que sigue en la cabecera) y desde la Guía.
 
+## Moderadores: publicar directamente
+- En «Nova incidència», un moderador ve la casilla «Publica-la directament al mapa» (marcada por defecto): se crea y se verifica al momento (`submitReport(..., { publish: true })`). Sirve para dar de alta incidencias reales desde el móvil. Si falla la verificación, queda pendiente en Moderación.
+- Migración `20261212_moderator_self_publish.sql`: `moderate_incident` no da los 50 puntos cuando el autor es el propio moderador (evita acumular premios). Sin aplicarla, la casilla funciona igual pero el moderador sumaría puntos.
+
 ## Cómo arrancar
     npm install
     npm run dev

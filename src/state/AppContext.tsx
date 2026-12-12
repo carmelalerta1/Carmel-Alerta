@@ -37,7 +37,7 @@ interface AppCtx {
   /** Denúncies guardades al dispositiu a l'espera de connexió */
   queued: QueuedReport[]
   /** Envia la denúncia; si no hi ha connexió la guarda i l'enviarà sola. */
-  submitReport: (n: NewIncident) => Promise<'sent' | 'queued' | undefined>
+  submitReport: (n: NewIncident, opts?: { publish?: boolean }) => Promise<'sent' | 'queued' | undefined>
   cancelQueued: (id: string) => Promise<void>
 }
 
@@ -246,7 +246,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [flushOutbox])
 
   const submitReport = useCallback(
-    async (n: NewIncident): Promise<'sent' | 'queued' | undefined> => {
+    async (n: NewIncident, opts?: { publish?: boolean }): Promise<'sent' | 'queued' | undefined> => {
       if (!api) return undefined
       const id = n.id ?? uid()
       const queue = async () => {
@@ -259,6 +259,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         if (api.mode === 'supabase' && !navigator.onLine) return await queue()
         await api.createIncident({ ...n, id })
+        // Un moderador pot publicar-la directament (verificada).
+        if (opts?.publish && user?.is_moderator) {
+          try {
+            await api.moderate(id, 'verify')
+            await refreshWith(api)
+            toast(t('Publicada al mapa'))
+            return 'sent'
+          } catch { /* es queda pendent i es veurà a Moderació */ }
+        }
         await refreshWith(api)
         toast(t('Gràcies! Un moderador la revisarà aviat.'))
         return 'sent'
@@ -270,7 +279,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return undefined
       }
     },
-    [api, userId, reloadQueue, refreshWith, toast],
+    [api, user, userId, reloadQueue, refreshWith, toast],
   )
 
   const cancelQueued = useCallback(async (id: string) => {

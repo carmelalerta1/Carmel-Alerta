@@ -468,4 +468,7 @@ export const EN: Record<string, string> = {
   "Punts Verds": "Green Points",
   "Què vols reciclar?": "What do you want to recycle?",
   "Resultats": "Results",
+  "Publicada al mapa": "Published on the map",
+  "Publica-la directament al mapa": "Publish it straight to the map",
+  "Com a moderador, es verifica al moment. No guanya punts.": "As a moderator, it is verified immediately. It earns no points.",
 }
