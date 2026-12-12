@@ -42,13 +42,13 @@ export default function HomePage() {
   if (inc) return <Navigate to={`/mapa?inc=${encodeURIComponent(inc)}`} replace />
 
   const tiles: { to: string; icon: string; label: string; badge?: number }[] = [
+    { to: '/comerc', icon: 'storefront', label: t('Comerç i premis') },
     { to: '/mapa', icon: 'map', label: t('Mapa') },
     { to: '/mapa?vista=llista&ordre=prop', icon: 'near_me', label: t('A prop meu') },
     { to: '/guia', icon: 'explore', label: t('Guia del barri') },
     { to: '/avisos', icon: 'notifications', label: t('Avisos'), badge: unread },
     { to: '/transparencia', icon: 'monitoring', label: t('Transparència') },
     { to: '/agenda', icon: 'calendar_month', label: t('Agenda') },
-    { to: '/comerc', icon: 'storefront', label: t('Comerç i premis') },
     user
       ? { to: '/mapa?vista=llista&filtre=meves', icon: 'assignment_ind', label: t('Les meves incidències') }
       : { to: '/acces', icon: 'login', label: t('Entra') },
