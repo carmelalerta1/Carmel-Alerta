@@ -89,6 +89,24 @@ self.addEventListener('fetch', (event) => {
   // La resta (dades) va directa a la xarxa.
 })
 
+// Avís push del servidor (Edge Function send-push). Si l'app és visible, ja l'avisa ella mateixa.
+self.addEventListener('push', (event) => {
+  let d = {}
+  try { d = event.data ? event.data.json() : {} } catch (e) { d = {} }
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (list.some((c) => c.visibilityState === 'visible')) return
+      return self.registration.showNotification(d.title || 'CarmelAlerta', {
+        body: d.body || '',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        tag: d.tag,
+        data: { url: d.url || '/avisos' },
+      })
+    }),
+  )
+})
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const target = (event.notification.data && event.notification.data.url) || '/avisos'

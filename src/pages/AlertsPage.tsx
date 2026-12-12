@@ -5,11 +5,12 @@ import { catById, STATUS } from '../lib/categories'
 import { incidentTitle, timeAgo } from '../lib/util'
 import { t } from '../lib/i18n'
 import { notificationsSupported } from '../lib/pwa'
+import { pushSupported, syncPush } from '../lib/push'
 import Icon from '../components/Icon'
 import WeeklyDigest from '../components/WeeklyDigest'
 
 export default function AlertsPage() {
-  const { user, queued, cancelQueued, notifs, unread, incidents, follows, toggleFollow, readAllNotifs, toast } = useApp()
+  const { api, user, queued, cancelQueued, notifs, unread, incidents, follows, toggleFollow, readAllNotifs, toast } = useApp()
   const nav = useNavigate()
   const [perm, setPerm] = useState<NotificationPermission | 'unsupported'>(
     notificationsSupported() ? Notification.permission : 'unsupported',
@@ -27,7 +28,10 @@ export default function AlertsPage() {
   const enable = async () => {
     const r = await Notification.requestPermission()
     setPerm(r)
-    if (r === 'granted') toast(t('Avisos del dispositiu activats'))
+    if (r === 'granted') {
+      await syncPush(api)
+      toast(t('Avisos del dispositiu activats'))
+    }
   }
 
   return (
@@ -74,7 +78,9 @@ export default function AlertsPage() {
               <p className="mt-1 text-body-sm text-on-surface-variant">
                 {perm === 'denied'
                   ? t('Pots tornar-los a permetre als ajustos del navegador per a aquest lloc.')
-                  : t("Els veuràs com a notificació mentre l'app estigui oberta o en segon pla. Sempre els trobaràs també aquí.")}
+                  : api.mode === 'supabase' && pushSupported()
+                    ? t("Els rebràs al mòbil encara que tinguis l'app tancada. Sempre els trobaràs també aquí.")
+                    : t("Els veuràs com a notificació mentre l'app estigui oberta o en segon pla. Sempre els trobaràs també aquí.")}
               </p>
               {perm === 'default' && (
                 <button onClick={enable} className="mt-3 h-10 rounded-lg bg-secondary px-4 font-label-md text-label-md text-on-secondary">

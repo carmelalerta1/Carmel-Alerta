@@ -71,6 +71,14 @@ Idea original (resumen del documento de Víctor):
 - Open-Meteo no se pudo probar desde el sandbox contra el servicio real (se probó con respuestas simuladas). Comprobar en producción que se ven tiempo y aire.
 - Revisar los teléfonos antes de promocionar la app.
 
+## Avisos push (Web Push, gratis)
+- Cliente: `src/lib/push.ts` (`syncPush`) suscribe el dispositivo tras dar permiso en `/avisos` y lo guarda con `save_push_subscription`; al cerrar sesión se borra (`delete_push_subscription`). `public/sw.js` muestra el aviso (no si la app está visible; misma `tag` que los avisos locales para no duplicar).
+- Servidor: migración `supabase/migrations/20261212_push.sql` (tabla `push_subscriptions` sin políticas, funciones, `incident_events.notified_at`, trigger con `pg_net`) y Edge Function `supabase/functions/send-push` (sin verify_jwt; reclama el evento con `notified_at` de forma atómica, así una llamada falsa o repetida no envía nada).
+- Destinatarios: autor de la incidencia y quienes la han apoyado (`votes`). Los «seguimientos» manuales siguen siendo solo del dispositivo y no reciben push.
+- Secrets de la función: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. La clave pública está en `push.ts` (o `VITE_VAPID_PUBLIC_KEY`); la privada nunca va al repo. Si se regeneran las claves hay que cambiar ambas.
+- iPhone: solo con la app instalada en la pantalla de inicio (iOS 16.4+).
+- Pendiente de probar con un dispositivo real: el envío final (FCM/APNs) no se puede probar desde el sandbox.
+
 ## Cómo arrancar
     npm install
     npm run dev

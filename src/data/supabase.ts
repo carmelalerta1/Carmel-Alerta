@@ -47,7 +47,15 @@ export function createSupabaseApi(url: string, key: string): Api {
       return (await profile())!
     },
 
-    async signOut() { await sb.auth.signOut() },
+    async signOut() {
+      // Perquè el dispositiu no segueixi rebent els avisos d'aquest compte.
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration()
+        const sub = await reg?.pushManager?.getSubscription()
+        if (sub) await sb.rpc('delete_push_subscription', { p_endpoint: sub.endpoint })
+      } catch { /* res */ }
+      await sb.auth.signOut()
+    },
 
     async listIncidents() {
       const { data, error } = await sb
@@ -67,6 +75,11 @@ export function createSupabaseApi(url: string, key: string): Api {
         author_name: r.author_name || 'Veí', supports: r.supports, supported_by_me: mine.has(r.id),
         reject_reason: r.reject_reason, created_at: r.created_at, updated_at: r.updated_at,
       }))
+    },
+
+    async savePushSubscription(s) {
+      const { error } = await sb.rpc('save_push_subscription', { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_lang: s.lang })
+      if (error) fail(error)
     },
 
     async listEvents() {

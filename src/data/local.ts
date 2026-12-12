@@ -86,6 +86,8 @@ export function createLocalApi(): Api {
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
     },
 
+    async savePushSubscription() { /* el mode demo no té servidor */ },
+
     async listEvents() {
       return [...(db.events ?? [])]
     },

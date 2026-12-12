@@ -445,4 +445,5 @@ export const ES: Record<string, string> = {
   "Temps i aire al Carmel": "Tiempo y aire en el Carmel",
   "Variable": "Variable",
   "Veure-ho tot": "Ver todo",
+  "Els rebràs al mòbil encara que tinguis l'app tancada. Sempre els trobaràs també aquí.": "Los recibirás en el móvil aunque tengas la app cerrada. Siempre los encontrarás también aquí.",
 }

@@ -9,6 +9,7 @@ import {
   loadFollow, markAllRead, saveFollow, syncFollow, toggleFollowState, type FollowState, type Notif,
 } from '../lib/follow'
 import { systemNotify } from '../lib/pwa'
+import { syncPush } from '../lib/push'
 import { isNetworkError, outboxAdd, outboxList, outboxRemove, type QueuedReport } from '../lib/outbox'
 import { uid } from '../lib/util'
 import type { NewIncident } from '../types'
@@ -86,6 +87,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         n.mine ? t('La teva incidència ha canviat') : t('Una incidència que segueixes ha canviat'),
         `${n.title} → ${STATUS[n.status].label}`,
         `/mapa?inc=${n.incidentId}`,
+        `inc-${n.incidentId}-${n.status}`,
       )
     }
   }, [])
@@ -191,6 +193,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     followRef.current = next
     setFollow(next)
   }, [userId])
+
+  // Si l'usuari ja va donar permís, aquest dispositiu es manté subscrit als avisos push del compte.
+  useEffect(() => {
+    if (api && userId) syncPush(api)
+  }, [api, userId])
 
   const reloadQueue = useCallback(async () => {
     if (!userId) { setQueued([]); return }

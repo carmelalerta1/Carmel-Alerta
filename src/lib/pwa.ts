@@ -60,11 +60,11 @@ export function useInstall() {
 export const notificationsSupported = () => typeof Notification !== 'undefined'
 
 /** Mostra un avís del sistema (si l'usuari ho ha permès). */
-export async function systemNotify(title: string, body: string, url: string) {
+export async function systemNotify(title: string, body: string, url: string, tag?: string) {
   if (!notificationsSupported() || Notification.permission !== 'granted') return
   try {
     const reg = await navigator.serviceWorker?.getRegistration()
-    if (reg) await reg.showNotification(title, { body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url } })
+    if (reg) await reg.showNotification(title, { body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag, data: { url } })
     else new Notification(title, { body, icon: '/icons/icon-192.png' })
   } catch { /* res */ }
 }
