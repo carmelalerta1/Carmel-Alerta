@@ -89,6 +89,13 @@ Idea original (resumen del documento de Víctor):
 - En «Nova incidència», un moderador ve la casilla «Publica-la directament al mapa» (marcada por defecto): se crea y se verifica al momento (`submitReport(..., { publish: true })`). Sirve para dar de alta incidencias reales desde el móvil. Si falla la verificación, queda pendiente en Moderación.
 - Migración `20261212_moderator_self_publish.sql`: `moderate_incident` no da los 50 puntos cuando el autor es el propio moderador (evita acumular premios). Sin aplicarla, la casilla funciona igual pero el moderador sumaría puntos.
 
+## Agenda del barrio (`/agenda`)
+- `AgendaPage`, `src/lib/agenda.ts`, `src/lib/useAgenda.ts`. Actividades con título, tipo (fiesta, cultura, deporte, mercado, infantil, comunidad, otros), día y hora (fin opcional), lugar, dirección, descripción y enlace. Lista agrupada por día (Hoy/Mañana), filtros por periodo (todo, hoy, 7 días, fin de semana) y tipo, «Añadir al calendario» (.ics), «Cómo llegar» (OpenStreetMap), compartir. Las pasadas se ocultan. Caché local para verla sin conexión.
+- Los moderadores añaden, editan y borran desde la propia página. Tabla `agenda_events` (migración `20261212_agenda.sql`: lectura pública, escritura solo moderadores, con `grant` explícitos). No hay actividades de ejemplo: las carga un moderador.
+- La portada muestra «Próximas actividades» y un acceso a la agenda (sustituye al atajo de Notícies, que sigue en la barra inferior).
+- Las horas se interpretan en la zona horaria del navegador del moderador (esperable: Madrid).
+- Pendiente: el programa de la Festa Major sigue siendo un aviso de texto; se puede pasar a la agenda actividad por actividad.
+
 ## Cómo arrancar
     npm install
     npm run dev

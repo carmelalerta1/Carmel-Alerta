@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Incident, IncidentEvent, Notice, Profile, Redemption, Reward } from '../types'
+import type { AgendaEvent, Incident, IncidentEvent, Notice, Profile, Redemption, Reward } from '../types'
 import { uid } from '../lib/util'
 import type { Api } from './api'
 import { t } from '../lib/i18n'
@@ -147,6 +147,33 @@ export function createSupabaseApi(url: string, key: string): Api {
         id: r.id, reward_id: r.reward_id, code: r.code, cost: r.cost, created_at: r.created_at,
         shop: r.reward?.shop ?? '', title: r.reward?.title ?? '',
       }))
+    },
+
+    async listAgenda() {
+      const { data, error } = await sb.from('agenda_events').select('*').order('starts_at', { ascending: true }).limit(500)
+      if (error) fail(error)
+      return (data ?? []) as AgendaEvent[]
+    },
+
+    async saveAgenda(e) {
+      const row = {
+        title: e.title.trim(), description: e.description?.trim() || null, starts_at: e.starts_at, ends_at: e.ends_at || null,
+        place: e.place?.trim() || null, address: e.address?.trim() || null, category: e.category, url: e.url?.trim() || null,
+      }
+      if (e.id) {
+        const { data, error } = await sb.from('agenda_events').update(row).eq('id', e.id).select('id')
+        if (error) fail(error)
+        if (!data?.length) throw new Error(t("No s'ha pogut editar l'activitat (cal ser moderador)"))
+      } else {
+        const { error } = await sb.from('agenda_events').insert(row)
+        if (error) fail(error)
+      }
+    },
+
+    async deleteAgenda(id) {
+      const { data, error } = await sb.from('agenda_events').delete().eq('id', id).select('id')
+      if (error) fail(error)
+      if (!data?.length) throw new Error(t("No s'ha pogut esborrar l'activitat (cal ser moderador)"))
     },
 
     async listNotices() {

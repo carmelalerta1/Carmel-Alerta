@@ -74,6 +74,22 @@ export interface Redemption {
   created_at: string
 }
 
+/** Activitat de l'agenda del barri */
+export interface AgendaEvent {
+  id: string
+  title: string
+  description?: string | null
+  starts_at: string
+  ends_at?: string | null
+  place?: string | null
+  address?: string | null
+  category: 'festa' | 'cultura' | 'esport' | 'mercat' | 'infantil' | 'comunitat' | 'altres'
+  url?: string | null
+  created_at: string
+}
+
+export type AgendaInput = Omit<AgendaEvent, 'id' | 'created_at'> & { id?: string }
+
 export interface Notice {
   id: string
   title: string
