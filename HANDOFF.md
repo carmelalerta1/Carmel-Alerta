@@ -102,3 +102,6 @@ Idea original (resumen del documento de Víctor):
 
 ## Com arribar i tràmits (`/com-arribar`)
 Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'autobús properes a l'estació (19, 22, 24, 87, 102, 112, 119, 129, 185, H2, V19, V21, V23, V25, segons Transit/TMB), búnquers (info de guies no oficials, sense horaris) i enllaços verificats a tràmits (cita prèvia OAC, volant de padró, mobles vells, seu electrònica). No s'ha confirmat l'adreça/horari de l'OAC del districte; no s'inventa. Els enllaços es poden trencar si l'Ajuntament/TMB els canvia: revisar de tant en tant.
+
+## Informe del barri (`/informe`)
+`src/lib/report.ts` + `src/pages/NeighbourhoodReportPage.tsx` (enllaçat des de Transparència). Períodes: aquest mes / mes passat / 90 dies. Mostra incidències noves, resoltes, temps típic, carrers amb més incidències (agrupats pel text de l'adreça abans de la coma, sense número), tipus, i les 5 pendents més antigues de tot el barri. Botó d'imprimir/PDF (`window.print`, la barra de navegació queda tal qual) i copiar resum. Només dades verificades; sense migracions.
