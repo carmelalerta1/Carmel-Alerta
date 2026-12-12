@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useApp } from '../state/AppContext'
 import { CARMEL_CENTER, shortDistance } from '../lib/geo'
-import { loadServices, SERVICES, sortByDistance, type Place, type ServiceKind } from '../lib/services'
+import { loadServices, SERVICES, sortByDistance, type Group, type Place, type ServiceKind } from '../lib/services'
 import { t } from '../lib/i18n'
 import Icon from '../components/Icon'
 
@@ -11,28 +11,41 @@ const card = 'rounded-xl bg-white shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_
 export default function ServicesPage() {
   const { position, locate } = useApp()
   const [places, setPlaces] = useState<Place[] | null>(null)
+  const [recycling, setRecycling] = useState<Place[] | null>(null)
   const [stale, setStale] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [params] = useSearchParams()
   const wanted = SERVICES.find((s) => s.id === params.get('tipus'))?.id
   const [kind, setKind] = useState<ServiceKind>(wanted ?? 'pharmacy')
+  const group: Group = kind === 'recycling' ? 'recycling' : 'core'
+  const [tries, setTries] = useState(0)
 
-  const load = () => {
-    setError(false); setPlaces(null)
-    loadServices().then((r) => { setPlaces(r.places); setStale(r.stale) }).catch(() => setError(true))
-  }
-  useEffect(load, [])
+  // Cada grup es carrega quan cal i només una vegada (els punts de reciclatge pesen més).
+  const have = group === 'recycling' ? recycling : places
+  useEffect(() => {
+    if (have) return
+    let live = true
+    setError(null)
+    loadServices(group)
+      .then((r) => {
+        if (!live) return
+        if (group === 'recycling') setRecycling(r.places); else setPlaces(r.places)
+        if (r.stale) setStale(true)
+      })
+      .catch((e) => { if (live) setError(String(e?.message || 'error')) })
+    return () => { live = false }
+  }, [group, have, tries])
 
   const counts = useMemo(() => {
     const c = new Map<ServiceKind, number>()
-    for (const p of places ?? []) c.set(p.kind, (c.get(p.kind) ?? 0) + 1)
+    for (const p of [...(places ?? []), ...(recycling ?? [])]) c.set(p.kind, (c.get(p.kind) ?? 0) + 1)
     return c
-  }, [places])
+  }, [places, recycling])
 
   const def = SERVICES.find((s) => s.id === kind)!
   const list = useMemo(
-    () => sortByDistance((places ?? []).filter((p) => p.kind === kind), position ?? CARMEL_CENTER).slice(0, 30),
-    [places, kind, position],
+    () => sortByDistance(((group === 'recycling' ? recycling : places) ?? []).filter((p) => p.kind === kind), position ?? CARMEL_CENTER).slice(0, 30),
+    [places, recycling, group, kind, position],
   )
 
   return (
@@ -55,7 +68,7 @@ export default function ServicesPage() {
         {SERVICES.map((s) => (
           <button key={s.id} onClick={() => setKind(s.id)} aria-pressed={kind === s.id}
             className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 font-label-md text-label-md ${kind === s.id ? 'bg-secondary text-on-secondary' : 'bg-white ring-1 ring-outline-variant/40'}`}>
-            <Icon name={s.icon} className="!text-[18px]" /> {s.label()}{places ? ` · ${counts.get(s.id) ?? 0}` : ''}
+            <Icon name={s.icon} className="!text-[18px]" /> {s.label()}{(s.id === 'recycling' ? recycling : places) ? ` · ${counts.get(s.id) ?? 0}` : ''}
           </button>
         ))}
       </div>
@@ -64,9 +77,10 @@ export default function ServicesPage() {
         <div className={`${card} p-4`}>
           <p className="font-label-lg text-label-lg">{t("No hem pogut carregar els serveis.")}</p>
           <p className="mt-1 text-body-sm text-on-surface-variant">{t('Revisa la connexió i torna-ho a provar.')}</p>
-          <button onClick={load} className="mt-3 h-11 rounded-lg bg-secondary px-4 font-label-md text-label-md text-on-secondary">{t('Torna-ho a provar')}</button>
+          <p className="mt-2 break-words font-caption text-caption text-on-surface-variant">{error}</p>
+          <button onClick={() => setTries((n) => n + 1)} className="mt-3 h-11 rounded-lg bg-secondary px-4 font-label-md text-label-md text-on-secondary">{t('Torna-ho a provar')}</button>
         </div>
-      ) : !places ? (
+      ) : !have ? (
         <p className={`${card} p-4 text-body-md text-on-surface-variant`} role="status">{t('Carregant…')}</p>
       ) : list.length === 0 ? (
         <p className={`${card} p-4 text-body-md text-on-surface-variant`}>{t('No en tenim cap al mapa en aquesta zona.')}</p>

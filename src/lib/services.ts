@@ -30,15 +30,23 @@ export interface Place {
 }
 
 const PAD = 0.006
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
-const CACHE_KEY = 'carmel-alerta:services:v2'
+const ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+]
 const TTL = 7 * 86400e3
 
-export function buildQuery(): string {
+/** Els punts de reciclatge són molts i pesen: es demanen a part, només quan l'usuari els obre. */
+export type Group = 'core' | 'recycling'
+const inGroup = (g: Group) => SERVICES.filter((s) => (g === 'recycling') === (s.id === 'recycling'))
+const cacheKey = (g: Group) => `carmel-alerta:services:v3:${g}`
+
+export function buildQuery(g: Group = 'core'): string {
   const { south, west, north, east } = CARMEL_BOUNDS
-  const bb = [south - PAD, west - PAD, north + PAD, east + PAD].map((n) => n.toFixed(4)).join(",")
-  const parts = SERVICES.map((s) => `nwr["${s.tag[0]}"~"^(${s.tag[1]})$"](${bb});`).join('')
-  return `[out:json][timeout:25];(${parts});out center tags 1500;`
+  const bb = [south - PAD, west - PAD, north + PAD, east + PAD].map((n) => n.toFixed(4)).join(',')
+  const parts = inGroup(g).map((s) => `nwr["${s.tag[0]}"~"^(${s.tag[1]})$"](${bb});`).join('')
+  return `[out:json][timeout:40];(${parts});out center tags 2000;`
 }
 
 const kindOf = (tags: Record<string, string>): ServiceKind | null => {
@@ -76,33 +84,50 @@ export function sortByDistance(list: Place[], from: LatLng): { place: Place; m: 
   return list.map((place) => ({ place, m: distanceM(from, place) })).sort((a, b) => a.m - b.m)
 }
 
-function readCache(): Place[] | null {
+function readCache(g: Group): Place[] | null {
   try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')
+    const c = JSON.parse(localStorage.getItem(cacheKey(g)) || 'null')
     return c && Date.now() - c.at < TTL && Array.isArray(c.places) ? c.places : null
   } catch { return null }
 }
 
-/** Carrega serveis des d'OpenStreetMap (Overpass). Cau a la cache si falla. Llança si no hi ha res. */
-export async function loadServices(): Promise<{ places: Place[]; stale: boolean }> {
-  const fresh = readCache()
+async function fetchOnce(url: string, body: string): Promise<Place[]> {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), 45000)
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: ctl.signal })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const text = await res.text()
+    // Overpass respon 200 amb un avís en lloc de dades quan va saturat
+    if (!text.trim().startsWith('{')) throw new Error('resposta no vàlida')
+    const json = JSON.parse(text)
+    if (json?.remark && !json?.elements?.length) throw new Error(String(json.remark).slice(0, 80))
+    return parsePlaces(json)
+  } finally { clearTimeout(timer) }
+}
+
+export class ServicesError extends Error {}
+
+/** Carrega serveis d'OpenStreetMap (Overpass) amb diversos miralls i cache. Si tot falla, usa dades velles; si no n'hi ha, llança. */
+export async function loadServices(g: Group = 'core'): Promise<{ places: Place[]; stale: boolean }> {
+  const fresh = readCache(g)
   if (fresh) return { places: fresh, stale: false }
-  const body = 'data=' + encodeURIComponent(buildQuery())
-  let lastErr: unknown
+  const body = 'data=' + encodeURIComponent(buildQuery(g))
+  const errs: string[] = []
   for (const url of ENDPOINTS) {
     try {
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body })
-      if (!res.ok) throw new Error(String(res.status))
-      const places = parsePlaces(await res.json())
+      const places = await fetchOnce(url, body)
       if (places.length) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), places })) } catch { /* ple */ }
+        try { localStorage.setItem(cacheKey(g), JSON.stringify({ at: Date.now(), places })) } catch { /* ple */ }
       }
       return { places, stale: false }
-    } catch (e) { lastErr = e }
+    } catch (e) {
+      errs.push(`${new URL(url).hostname}: ${(e as Error).message}`)
+    }
   }
   try {
-    const old = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')
+    const old = JSON.parse(localStorage.getItem(cacheKey(g)) || 'null')
     if (old?.places?.length) return { places: old.places, stale: true }
   } catch { /* res */ }
-  throw lastErr
+  throw new ServicesError(errs.join(' · '))
 }
