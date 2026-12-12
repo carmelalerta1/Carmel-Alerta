@@ -48,6 +48,15 @@ export default function RecyclePage() {
         </div>
       </div>
 
+      <Link to="/serveis?tipus=recycling" className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name="pin_drop" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-label-lg text-label-lg">{t('Punts de reciclatge a prop teu')}</span>
+          <span className="block text-body-sm text-on-surface-variant">{t("Contenidors i punts marcats al mapa. Els horaris de recollida de cada carrer, al cercador oficial.")}</span>
+        </span>
+        <Icon name="chevron_right" />
+      </Link>
+
       {results && (
         <section aria-live="polite" aria-label={t('Resultats')}>
           {results.length === 0 ? (

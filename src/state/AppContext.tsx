@@ -187,6 +187,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [userId, toast],
   )
 
+  // Envia al servidor la llista de seguiments (només amb compte real) perquè els avisos push també arribin a qui només segueix.
+  const followKey = follow ? [...follow.follows].sort().join(',') : null
+  useEffect(() => {
+    if (!api || !userId || followKey === null) return
+    const ids = followKey ? followKey.split(',') : []
+    api.syncFollows(ids).catch(() => { /* sense xarxa: es repetirà al proper canvi */ })
+  }, [api, userId, followKey])
+
   const readAllNotifs = useCallback(() => {
     if (!userId || !followRef.current) return
     const next = markAllRead(userId, followRef.current)

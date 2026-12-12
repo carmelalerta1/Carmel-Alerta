@@ -87,6 +87,7 @@ export function createLocalApi(): Api {
     },
 
     async savePushSubscription() { /* el mode demo no té servidor */ },
+    async syncFollows() { /* el mode demo no té servidor */ },
 
     async listEvents() {
       return [...(db.events ?? [])]

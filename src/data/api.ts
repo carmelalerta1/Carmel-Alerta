@@ -16,6 +16,8 @@ export interface Api {
   listEvents(): Promise<IncidentEvent[]>
   /** Desa la subscripció push d'aquest dispositiu al compte actual (mode demo: no fa res) */
   savePushSubscription(s: { endpoint: string; p256dh: string; auth: string; lang: string }): Promise<void>
+  /** Envia al servidor les incidències seguides (per als avisos push). Mode demo: no fa res */
+  syncFollows(ids: string[]): Promise<void>
   createIncident(n: NewIncident): Promise<void>
   support(id: string): Promise<void>
   moderate(id: string, action: ModAction, opts?: { status?: Status; reason?: string }): Promise<void>

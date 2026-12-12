@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../state/AppContext'
 import { t } from '../lib/i18n'
 import Header from './Header'
 import BottomNav from './BottomNav'
 import InstallBanner from './InstallBanner'
 import Icon from './Icon'
+import Onboarding, { introSeen } from './Onboarding'
 
 const TITLES: Record<string, string> = {
   '/': 'Inici',
@@ -14,6 +15,9 @@ const TITLES: Record<string, string> = {
   '/reciclar': 'Què vols reciclar?',
   '/agenda': 'Agenda del Carmel',
   '/guia': 'Guia del barri',
+  '/serveis': 'Serveis a prop teu',
+  '/com-arribar': 'Com arribar-hi i tràmits',
+  '/informe': 'Informe del barri',
   '/reportar': 'Nova incidència',
   '/comerc': 'Comerç',
   '/noticies': 'Notícies',
@@ -25,7 +29,11 @@ const TITLES: Record<string, string> = {
 
 export default function Layout() {
   const { api, toastMsg, offline } = useApp()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const [intro, setIntro] = useState(() => !introSeen())
+  const showIntro = pathname === '/' && (intro || new URLSearchParams(search).has('intro'))
+  const closeIntro = () => { setIntro(false); if (search) navigate('/', { replace: true }) }
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
 
@@ -62,6 +70,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <BottomNav />
+      {showIntro && <Onboarding onClose={closeIntro} />}
       {toastMsg && (
         <div
           role="status"

@@ -2,7 +2,7 @@ import type { LatLng } from '../types'
 import { CARMEL_BOUNDS, distanceM } from './geo'
 import { t } from './i18n'
 
-export type ServiceKind = 'pharmacy' | 'health' | 'library' | 'civic' | 'market' | 'playground' | 'bicing' | 'cinema' | 'police' | 'fuel'
+export type ServiceKind = 'pharmacy' | 'health' | 'library' | 'civic' | 'market' | 'playground' | 'bicing' | 'cinema' | 'police' | 'fuel' | 'recycling'
 
 export interface ServiceDef { id: ServiceKind; icon: string; label: () => string; tag: [string, string] }
 
@@ -16,6 +16,7 @@ export const SERVICES: ServiceDef[] = [
   { id: 'bicing', icon: 'pedal_bike', label: () => t('Bicing'), tag: ['amenity', 'bicycle_rental'] },
   { id: 'cinema', icon: 'theaters', label: () => t('Cinemes'), tag: ['amenity', 'cinema'] },
   { id: 'police', icon: 'local_police', label: () => t('Comissaries'), tag: ['amenity', 'police'] },
+  { id: 'recycling', icon: 'recycling', label: () => t('Punts de reciclatge'), tag: ['amenity', 'recycling'] },
   { id: 'fuel', icon: 'local_gas_station', label: () => t('Benzineres'), tag: ['amenity', 'fuel'] },
 ]
 
@@ -30,14 +31,14 @@ export interface Place {
 
 const PAD = 0.006
 const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
-const CACHE_KEY = 'carmel-alerta:services:v1'
+const CACHE_KEY = 'carmel-alerta:services:v2'
 const TTL = 7 * 86400e3
 
 export function buildQuery(): string {
   const { south, west, north, east } = CARMEL_BOUNDS
   const bb = [south - PAD, west - PAD, north + PAD, east + PAD].map((n) => n.toFixed(4)).join(",")
   const parts = SERVICES.map((s) => `nwr["${s.tag[0]}"~"^(${s.tag[1]})$"](${bb});`).join('')
-  return `[out:json][timeout:25];(${parts});out center tags 600;`
+  return `[out:json][timeout:25];(${parts});out center tags 1500;`
 }
 
 const kindOf = (tags: Record<string, string>): ServiceKind | null => {

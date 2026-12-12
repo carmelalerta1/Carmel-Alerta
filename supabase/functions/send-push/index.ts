@@ -67,7 +67,12 @@ Deno.serve(async (req) => {
   const { data: inc } = await sb.from('incidents').select('id,author_id,description,address').eq('id', ev.incident_id).maybeSingle()
   if (!inc) return OK()
   const { data: votes } = await sb.from('votes').select('user_id').eq('incident_id', inc.id)
-  const users = [...new Set([inc.author_id, ...(votes ?? []).map((v: { user_id: string }) => v.user_id)])]
+  const { data: follows } = await sb.from('incident_follows').select('user_id').eq('incident_id', inc.id)
+  const users = [...new Set([
+    inc.author_id,
+    ...(votes ?? []).map((v: { user_id: string }) => v.user_id),
+    ...(follows ?? []).map((f: { user_id: string }) => f.user_id),
+  ])]
 
   const { data: subs } = await sb.from('push_subscriptions').select('endpoint,p256dh,auth_key,lang').in('user_id', users)
   if (!subs?.length) return OK()
