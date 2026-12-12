@@ -95,7 +95,10 @@ export default function GuidePage() {
       <section aria-labelledby="g-agenda">
         <div className="mb-2 flex items-baseline justify-between">
           <h2 id="g-agenda" className="font-headline-md text-headline-md">{t('Agenda i novetats')}</h2>
-          <Link to="/noticies" className="font-label-md text-label-md text-secondary">{t('Veure-ho tot →')}</Link>
+          <span className="flex gap-4">
+            <Link to="/agenda" className="font-label-md text-label-md text-secondary">{t('Agenda completa →')}</Link>
+            <Link to="/noticies" className="font-label-md text-label-md text-secondary">{t('Veure-ho tot →')}</Link>
+          </span>
         </div>
         {notices.length === 0 ? (
           <p className="text-body-md text-on-surface-variant">{t('Aviat hi publicarem els actes i avisos del barri.')}</p>

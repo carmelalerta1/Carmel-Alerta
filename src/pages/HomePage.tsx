@@ -7,6 +7,8 @@ import type { Notice } from '../types'
 import Icon from '../components/Icon'
 import ConditionsBand from '../components/ConditionsBand'
 import WeeklyDigest from '../components/WeeklyDigest'
+import { useAgenda } from '../lib/useAgenda'
+import { agendaCat, dayLabel, isUpcoming, rangeLabel } from '../lib/agenda'
 
 const PHONES = [
   ['112', () => t("Emergències"), 'emergency'],
@@ -27,6 +29,9 @@ export default function HomePage() {
   const [notices, setNotices] = useState<Notice[]>([])
   useEffect(() => { api.listNotices().then(setNotices).catch(() => setNotices([])) }, [api])
 
+  const agenda = useAgenda(api)
+  const nextEvents = useMemo(() => agenda.events.filter((e) => isUpcoming(e)).slice(0, 3), [agenda.events])
+
   const open = useMemo(
     () => incidents.filter((i) => ['verified', 'communicated', 'in_progress'].includes(i.status)).length,
     [incidents],
@@ -42,7 +47,7 @@ export default function HomePage() {
     { to: '/guia', icon: 'explore', label: t('Guia del barri') },
     { to: '/avisos', icon: 'notifications', label: t('Avisos'), badge: unread },
     { to: '/transparencia', icon: 'monitoring', label: t('Transparència') },
-    { to: '/noticies', icon: 'newspaper', label: t('Notícies') },
+    { to: '/agenda', icon: 'calendar_month', label: t('Agenda') },
     { to: '/comerc', icon: 'storefront', label: t('Comerç i premis') },
     user
       ? { to: '/mapa?vista=llista&filtre=meves', icon: 'assignment_ind', label: t('Les meves incidències') }
@@ -89,6 +94,28 @@ export default function HomePage() {
             ))}
           </ul>
         </nav>
+
+        {nextEvents.length > 0 && (
+          <section aria-labelledby="ag-h" className="rounded-xl bg-white p-4 shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center justify-between">
+              <h2 id="ag-h" className="font-headline-sm text-headline-sm">{t('Properes activitats')}</h2>
+              <Link to="/agenda" className="font-label-md text-label-md text-secondary underline">{t("Veure l'agenda")}</Link>
+            </div>
+            <ul className="mt-2 divide-y divide-outline-variant/40">
+              {nextEvents.map((e) => (
+                <li key={e.id}>
+                  <Link to="/agenda" className="flex items-center gap-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-fixed text-on-primary-fixed-variant"><Icon name={agendaCat(e.category).icon} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-label-lg text-label-lg">{e.title}</span>
+                      <span className="block truncate font-caption text-caption text-on-surface-variant">{dayLabel(e.starts_at)} · {rangeLabel(e)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <WeeklyDigest />
 

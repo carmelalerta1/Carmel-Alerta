@@ -1,4 +1,4 @@
-import type { Incident, Notice, Profile, Redemption, Reward, Status } from '../types'
+import type { AgendaEvent, Incident, Notice, Profile, Redemption, Reward, Status } from '../types'
 
 export type Stored = Omit<Incident, 'supported_by_me'>
 
@@ -10,6 +10,7 @@ export interface DB {
   votes: string[] // `${incidentId}:${userId}`
   redemptions: (Redemption & { user_id: string })[]
   notices: Notice[]
+  agenda?: AgendaEvent[]
   /** Historial d'estats (mode demo) */
   events?: { incident_id: string; status: Status; created_at: string }[]
 }

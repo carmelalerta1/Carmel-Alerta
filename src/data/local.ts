@@ -180,6 +180,24 @@ export function createLocalApi(): Api {
       return u ? db.redemptions.filter((r) => r.user_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) : []
     },
 
+    async listAgenda() { return [...(db.agenda ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at)) },
+
+    async saveAgenda(e) {
+      if (!needMe().is_moderator) throw new Error(t('Només moderadors'))
+      const list = (db.agenda ??= [])
+      const clean = { ...e, title: e.title.trim(), description: e.description?.trim() || null, place: e.place?.trim() || null, address: e.address?.trim() || null, url: e.url?.trim() || null }
+      const i = e.id ? list.findIndex((x) => x.id === e.id) : -1
+      if (i >= 0) list[i] = { ...list[i], ...clean, id: list[i].id }
+      else list.push({ ...clean, id: uid(), created_at: new Date().toISOString() })
+      persist()
+    },
+
+    async deleteAgenda(id) {
+      if (!needMe().is_moderator) throw new Error(t('Només moderadors'))
+      db.agenda = (db.agenda ?? []).filter((x) => x.id !== id)
+      persist()
+    },
+
     async listNotices() { return [...db.notices].sort((a, b) => b.created_at.localeCompare(a.created_at)) },
 
     async addNotice(title, body, image) {

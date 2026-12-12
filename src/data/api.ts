@@ -1,5 +1,5 @@
 import type {
-  Incident, IncidentEvent, ModAction, NewIncident, Notice, NoticeImage, Profile, Redemption, Reward, Status,
+  AgendaEvent, AgendaInput, Incident, IncidentEvent, ModAction, NewIncident, Notice, NoticeImage, Profile, Redemption, Reward, Status,
 } from '../types'
 
 export const POINTS = { verified: 50, support: 5, fake: 100 }
@@ -22,6 +22,10 @@ export interface Api {
   listRewards(): Promise<Reward[]>
   redeem(rewardId: string): Promise<Redemption>
   listRedemptions(): Promise<Redemption[]>
+  listAgenda(): Promise<AgendaEvent[]>
+  /** Crea (sense id) o edita (amb id) una activitat. Només moderadors. */
+  saveAgenda(e: AgendaInput): Promise<void>
+  deleteAgenda(id: string): Promise<void>
   listNotices(): Promise<Notice[]>
   addNotice(title: string, body: string, image?: NoticeImage): Promise<void>
   updateNotice(id: string, title: string, body: string, image?: NoticeImage): Promise<void>
