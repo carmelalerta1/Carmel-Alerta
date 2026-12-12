@@ -79,6 +79,12 @@ Idea original (resumen del documento de Víctor):
 - iPhone: solo con la app instalada en la pantalla de inicio (iOS 16.4+).
 - Pendiente de probar con un dispositivo real: el envío final (FCM/APNs) no se puede probar desde el sandbox.
 
+## Què vols reciclar? (`/reciclar`)
+- `RecyclePage` + `src/data/recycling.ts`: buscador de ~75 residuos (CA/ES/EN, sin acentos) que dice a qué contenedor va (envases, papel, vidrio, orgánica, resto), Punto Verde o servicio de muebles y trastos; fichas de cada contenedor con «va / no va», recogida gratuita de muebles (calle-día, 20:00–22:00; 010 y 900 226 226) y enlaces oficiales (buscador de residuos, mapa de Puntos Verdes, servicio de pago de volúmenes).
+- Solo contiene lo que dicen las páginas oficiales del Ayuntamiento (consultadas en diciembre de 2026). Lo que no está se remite al buscador oficial en vez de suponerlo. Revisar si cambian las normas.
+- No incluye direcciones de Puntos Verdes del Carmel (la página oficial no las listaba): pendiente, mejor con datos abiertos o confirmándolo con el Ayuntamiento.
+- Enlazado desde la portada (sustituye al atajo de Perfil, que sigue en la cabecera) y desde la Guía.
+
 ## Cómo arrancar
     npm install
     npm run dev

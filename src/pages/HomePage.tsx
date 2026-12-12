@@ -47,7 +47,7 @@ export default function HomePage() {
     user
       ? { to: '/mapa?vista=llista&filtre=meves', icon: 'assignment_ind', label: t('Les meves incidències') }
       : { to: '/acces', icon: 'login', label: t('Entra') },
-    { to: '/perfil', icon: 'person', label: t('El meu perfil') },
+    { to: '/reciclar', icon: 'recycling', label: t('Què vols reciclar?') },
   ]
 
   return (
