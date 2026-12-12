@@ -1,10 +1,15 @@
 import type { Api } from '../data/api'
 import { getLang } from './i18n'
 
-/** Clau pública VAPID (no és secreta). La privada viu com a secret de la Edge Function «send-push». */
-const VAPID_PUBLIC =
-  import.meta.env.VITE_VAPID_PUBLIC_KEY ||
-  'BJtkXMIotpB5Yr90OfdxD9lIU_AVvhmL8XAmrM_BpRZHzPRB5emC_esRwUjq4Wyssa4il6yHJMGTkr6Lt1gFG24'
+/** La clau pública VAPID la serveix la funció «send-push» (la privada no surt mai del servidor). */
+let publicKey: Promise<string> | null = null
+function getPublicKey(): Promise<string> {
+  publicKey ??= fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-push`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('push key'))))
+    .then((j) => (typeof j?.publicKey === 'string' ? j.publicKey : Promise.reject(new Error('push key'))))
+    .catch((e) => { publicKey = null; throw e })
+  return publicKey
+}
 
 export const pushSupported = () =>
   typeof navigator !== 'undefined' &&
@@ -28,7 +33,7 @@ export async function syncPush(api: Api): Promise<boolean> {
     const reg = await navigator.serviceWorker.ready
     const sub =
       (await reg.pushManager.getSubscription()) ??
-      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) as BufferSource }))
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(await getPublicKey()) as BufferSource }))
     const j = sub.toJSON()
     if (!j.endpoint || !j.keys?.p256dh || !j.keys?.auth) return false
     await api.savePushSubscription({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lang: getLang() })

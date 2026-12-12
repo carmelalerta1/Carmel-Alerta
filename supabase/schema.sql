@@ -298,3 +298,17 @@ end $$;
 drop trigger if exists incident_events_notify on public.incident_events;
 create trigger incident_events_notify after insert on public.incident_events
   for each row execute function public.notify_incident_event();
+
+-- ───────── Claus push (vegeu supabase/migrations/20261212_push_config.sql) ─────────
+  id int primary key default 1 check (id = 1),
+  public_key text not null,
+  private_key text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_config enable row level security;
+
+grant select, insert on public.push_config to service_role;
+grant select, delete on public.push_subscriptions to service_role;
+grant select, update on public.incident_events to service_role;
+grant select on public.incidents to service_role;
+grant select on public.votes to service_role;
