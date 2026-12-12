@@ -108,3 +108,8 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 
 ## Serveis a prop teu (`/serveis`)
 `src/lib/services.ts` + `src/pages/ServicesPage.tsx`. Una sola consulta Overpass (OpenStreetMap, amb mirall de reserva) per al barri + marge; categories: farmàcies, salut, biblioteques, centres cívics, mercats, jocs infantils, Bicing, cinemes, comissaries, benzineres. Es guarda a localStorage 7 dies (`carmel-alerta:services:v1`) i s'usa com a reserva si la xarxa falla. Ordenat per distància a la posició de l'usuari (o al centre del Carmel). «Com s'hi va» obre indicacions d'OpenStreetMap. Probat només amb respostes simulades; no s'ha provat contra Overpass real des del sandbox. Dades col·laboratives: poden estar incompletes (es diu a la pàgina).
+
+## Tres millores (avisos a seguidors, punts de reciclatge, presentació)
+- **Avisos push a qui només segueix**: taula `incident_follows` + RPC `sync_follows(uuid[])` (migració `20261213_follows.sql`). El client sincronitza la llista de seguiments (`AppContext`, efecte sobre `followKey`) i la Edge Function `send-push` afegeix els seguidors als destinataris (autor + votants + seguidors). Cal aplicar la migració i **redesplegar `send-push`**. Mode demo: no fa res.
+- **Punts de reciclatge**: nova categoria `recycling` a `/serveis` (OSM `amenity=recycling`), enllaçada des de `/reciclar`. La cache de serveis passa a `v2`. No hi ha horari de recollida per adreça: no hi ha dades oficials accessibles; es remet al cercador oficial.
+- **Presentació d'entrada** (`Onboarding.tsx`): 4 pantalles a la primera visita a `/`, es pot tornar a veure amb `/?intro=1` (enllaç a la Guia). Es recorda a localStorage `carmel-alerta:onboarded`.

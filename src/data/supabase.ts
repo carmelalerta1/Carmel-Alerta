@@ -82,6 +82,11 @@ export function createSupabaseApi(url: string, key: string): Api {
       if (error) fail(error)
     },
 
+    async syncFollows(ids) {
+      const { error } = await sb.rpc('sync_follows', { p_ids: ids })
+      if (error) fail(error)
+    },
+
     async listEvents() {
       const { data, error } = await sb.from('incident_events').select('incident_id,status,created_at').order('created_at', { ascending: true }).limit(5000)
       return error ? [] : ((data ?? []) as IncidentEvent[])

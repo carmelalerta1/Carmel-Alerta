@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useApp } from '../state/AppContext'
 import { CARMEL_CENTER, shortDistance } from '../lib/geo'
 import { loadServices, SERVICES, sortByDistance, type Place, type ServiceKind } from '../lib/services'
@@ -13,7 +13,9 @@ export default function ServicesPage() {
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [stale, setStale] = useState(false)
   const [error, setError] = useState(false)
-  const [kind, setKind] = useState<ServiceKind>('pharmacy')
+  const [params] = useSearchParams()
+  const wanted = SERVICES.find((s) => s.id === params.get('tipus'))?.id
+  const [kind, setKind] = useState<ServiceKind>(wanted ?? 'pharmacy')
 
   const load = () => {
     setError(false); setPlaces(null)
