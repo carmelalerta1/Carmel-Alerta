@@ -47,7 +47,7 @@ export default function WeeklyDigest() {
         ))}
       </div>
       {d.top && (
-        <Link to={`/?inc=${d.top.id}`} className="mt-3 flex items-center gap-3 rounded-lg bg-primary-fixed p-3 text-on-primary-fixed-variant">
+        <Link to={`/mapa?inc=${d.top.id}`} className="mt-3 flex items-center gap-3 rounded-lg bg-primary-fixed p-3 text-on-primary-fixed-variant">
           <Icon name="thumb_up" fill />
           <span className="min-w-0 flex-1">
             <span className="block font-label-sm text-label-sm uppercase">{t('La més recolzada')}</span>

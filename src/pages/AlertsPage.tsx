@@ -104,7 +104,7 @@ export default function AlertsPage() {
             {notifs.map((n) => (
               <li key={n.id}>
                 <Link
-                  to={`/?inc=${n.incidentId}`}
+                  to={`/mapa?inc=${n.incidentId}`}
                   className={`flex items-start gap-3 rounded-xl p-3 shadow-sm ${n.read ? 'bg-white' : 'bg-primary-fixed/50 ring-1 ring-primary-fixed-dim'}`}
                 >
                   <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${STATUS[n.status].cls}`}>
@@ -135,7 +135,7 @@ export default function AlertsPage() {
               const c = catById(i.category)
               return (
                 <li key={i.id} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-                  <Link to={`/?inc=${i.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <Link to={`/mapa?inc=${i.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-high">
                       <Icon name={c.icon} fill className={c.chipIcon} />
                     </span>

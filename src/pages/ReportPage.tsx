@@ -79,7 +79,7 @@ export default function ReportPage() {
     setBusy(true)
     const r = await submitReport({ category, description, address, lat: loc.lat, lng: loc.lng, photo })
     setBusy(false)
-    if (r) nav(r === 'queued' ? '/avisos' : '/')
+    if (r) nav(r === 'queued' ? '/avisos' : '/mapa')
   }
 
   const input =
@@ -189,7 +189,7 @@ export default function ReportPage() {
           <p className="mt-1 text-body-sm">
             {catById(nearby[0].category).label} · {nearby[0].address || t('a menys de 60 m')}. {t('Millor dona-li suport des del mapa que no pas duplicar-la.')}
           </p>
-          <button onClick={() => nav('/')} className="mt-2 font-label-md text-label-md underline">{t('Veure al mapa')}</button>
+          <button onClick={() => nav('/mapa')} className="mt-2 font-label-md text-label-md underline">{t('Veure al mapa')}</button>
         </div>
       )}
 

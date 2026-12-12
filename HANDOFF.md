@@ -64,6 +64,13 @@ Idea original (resumen del documento de Víctor):
 - Las incidencias anteriores a la migración solo tienen la fecha de su último cambio.
 - Pendiente: el moderador marca "comunicada" a mano; no hay integración con el sistema del Ayuntamiento (IRIS / Línia Barcelona).
 
+## Portada (Inici)
+- `/` es ahora una portada (`HomePage`): saludo, incidencias abiertas, tiempo y calidad del aire del Carmel (`lib/weather.ts`, Open-Meteo, sin clave, caché 30 min; si falla no se muestra nada), botón grande de reportar, rejilla de accesos (mapa, cerca de mí, guía, avisos con contador, transparencia, noticias, comercio, mis incidencias/entrar, perfil), resumen semanal, últimas noticias y teléfonos de utilidad (112, 092, 061, 080, 010).
+- El mapa pasa a `/mapa`. Los enlaces antiguos `/?inc=ID` redirigen a `/mapa?inc=ID`. El mapa acepta `?vista=llista`, `?ordre=prop` y `?filtre=meves`.
+- Barra inferior: Inici, Mapa, Reportar, Guia, Notícies (Comerç se llega desde la portada).
+- Open-Meteo no se pudo probar desde el sandbox contra el servicio real (se probó con respuestas simuladas). Comprobar en producción que se ven tiempo y aire.
+- Revisar los teléfonos antes de promocionar la app.
+
 ## Cómo arrancar
     npm install
     npm run dev

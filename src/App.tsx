@@ -8,6 +8,7 @@ import MapPage from './pages/MapPage'
 import ReportPage from './pages/ReportPage'
 import RewardsPage from './pages/RewardsPage'
 import NewsPage from './pages/NewsPage'
+import HomePage from './pages/HomePage'
 import TransparencyPage from './pages/TransparencyPage'
 import ProfilePage from './pages/ProfilePage'
 import ModerationPage from './pages/ModerationPage'
@@ -22,7 +23,8 @@ export default function App() {
         <LangProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<MapPage />} />
+            <Route index element={<HomePage />} />
+            <Route path="mapa" element={<MapPage />} />
             <Route path="guia" element={<GuidePage />} />
             <Route path="transparencia" element={<TransparencyPage />} />
             <Route path="avisos" element={<AlertsPage />} />
