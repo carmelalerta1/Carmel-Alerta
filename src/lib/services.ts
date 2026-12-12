@@ -102,7 +102,11 @@ async function fetchOnce(url: string, body: string): Promise<Place[]> {
     if (!text.trim().startsWith('{')) throw new Error('resposta no vàlida')
     const json = JSON.parse(text)
     if (json?.remark && !json?.elements?.length) throw new Error(String(json.remark).slice(0, 80))
-    return parsePlaces(json)
+    const raw = Array.isArray(json?.elements) ? json.elements.length : 0
+    const places = parsePlaces(json)
+    // Un barri sense cap servei no és creïble: es tracta com a fallada i es prova el següent servidor.
+    if (!places.length) throw new Error(`0 resultats (${raw} elements rebuts)`)
+    return places
   } finally { clearTimeout(timer) }
 }
 
@@ -117,9 +121,7 @@ export async function loadServices(g: Group = 'core'): Promise<{ places: Place[]
   for (const url of ENDPOINTS) {
     try {
       const places = await fetchOnce(url, body)
-      if (places.length) {
-        try { localStorage.setItem(cacheKey(g), JSON.stringify({ at: Date.now(), places })) } catch { /* ple */ }
-      }
+      try { localStorage.setItem(cacheKey(g), JSON.stringify({ at: Date.now(), places })) } catch { /* ple */ }
       return { places, stale: false }
     } catch (e) {
       errs.push(`${new URL(url).hostname}: ${(e as Error).message}`)
