@@ -53,6 +53,7 @@ export default function HomePage() {
       ? { to: '/mapa?vista=llista&filtre=meves', icon: 'assignment_ind', label: t('Les meves incidències') }
       : { to: '/acces', icon: 'login', label: t('Entra') },
     { to: '/reciclar', icon: 'recycling', label: t('Què vols reciclar?') },
+    { to: '/com-arribar', icon: 'directions_transit', label: t('Com arribar-hi i tràmits') },
   ]
 
   return (

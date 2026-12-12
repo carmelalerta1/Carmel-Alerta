@@ -10,6 +10,7 @@ import RewardsPage from './pages/RewardsPage'
 import NewsPage from './pages/NewsPage'
 import HomePage from './pages/HomePage'
 import RecyclePage from './pages/RecyclePage'
+import ArrivePage from './pages/ArrivePage'
 import AgendaPage from './pages/AgendaPage'
 import TransparencyPage from './pages/TransparencyPage'
 import ProfilePage from './pages/ProfilePage'
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="guia" element={<GuidePage />} />
             <Route path="agenda" element={<AgendaPage />} />
             <Route path="reciclar" element={<RecyclePage />} />
+            <Route path="com-arribar" element={<ArrivePage />} />
             <Route path="transparencia" element={<TransparencyPage />} />
             <Route path="avisos" element={<AlertsPage />} />
             <Route path="reportar" element={<ReportPage />} />
