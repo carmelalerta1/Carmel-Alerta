@@ -137,7 +137,7 @@ export function createLocalApi(): Api {
         if (inc.status !== 'pending') throw new Error(t('Aquesta incidència ja no està pendent'))
         if (action === 'verify') {
           inc.status = 'verified'
-          if (author) addPoints(author, POINTS.verified)
+          if (author && author.id !== mod.id) addPoints(author, POINTS.verified)
         } else {
           inc.status = 'rejected'
           inc.reject_reason = opts?.reason?.trim() || null

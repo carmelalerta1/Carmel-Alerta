@@ -71,13 +71,14 @@ export default function ReportPage() {
     [incidents, category, loc, user?.id],
   )
 
+  const [publishNow, setPublishNow] = useState(true)
   const suspended = user?.suspended_until && new Date(user.suspended_until) > new Date()
   const ready = !!photo && !!category && inCarmel(loc) && !suspended
 
   const submit = async () => {
     if (!ready || !category) return
     setBusy(true)
-    const r = await submitReport({ category, description, address, lat: loc.lat, lng: loc.lng, photo })
+    const r = await submitReport({ category, description, address, lat: loc.lat, lng: loc.lng, photo }, { publish: !!user?.is_moderator && publishNow })
     setBusy(false)
     if (r) nav(r === 'queued' ? '/avisos' : '/mapa')
   }
@@ -207,6 +208,16 @@ export default function ReportPage() {
           placeholder={t('Què passa i per què és un problema?')}
         />
       </label>
+
+      {user?.is_moderator && (
+        <label className="flex min-h-12 items-center gap-3 rounded-xl bg-white p-3 shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]">
+          <input type="checkbox" checked={publishNow} onChange={(e) => setPublishNow(e.target.checked)} className="h-6 w-6 accent-[#1B3B6F]" />
+          <span>
+            <span className="block font-label-lg text-label-lg">{t('Publica-la directament al mapa')}</span>
+            <span className="block text-body-sm text-on-surface-variant">{t('Com a moderador, es verifica al moment. No guanya punts.')}</span>
+          </span>
+        </label>
+      )}
 
       <div>
         <button

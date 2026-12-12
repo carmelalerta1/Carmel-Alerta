@@ -159,7 +159,8 @@ begin
     if v.status <> 'pending' then raise exception 'Aquesta incidència ja no està pendent'; end if;
     if p_action = 'verify' then
       update public.incidents set status = 'verified', updated_at = now() where id = p_id;
-      update public.profiles set points = points + 50, lifetime_points = lifetime_points + 50 where id = v.author_id;
+      -- Un moderador que publica una incidència pròpia no guanya punts (evita acumular premis).
+      update public.profiles set points = points + 50, lifetime_points = lifetime_points + 50 where id = v.author_id and v.author_id <> auth.uid();
     else
       update public.incidents set status = 'rejected', reject_reason = nullif(trim(p_reason), ''), updated_at = now() where id = p_id;
       if p_action = 'reject_fake' then
