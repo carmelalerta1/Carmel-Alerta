@@ -602,4 +602,5 @@ export const EN: Record<string, string> = {
   "A Transparència veus quant triga a respondre's cada problema.": "In Transparency you see how long each problem takes to get a response.",
   "Torna a veure la presentació de l'app": "See the app intro again",
   "Continua": "Continue",
+  "Tradueix amb Google": "Translate with Google",
 }
