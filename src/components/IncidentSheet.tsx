@@ -1,4 +1,5 @@
 import { catById, STATUS } from '../lib/categories'
+import TranslateLink from './TranslateLink'
 import { formatDistance } from '../lib/geo'
 import { t } from '../lib/i18n'
 import { incidentTitle, timeAgo } from '../lib/util'
@@ -127,6 +128,7 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
       {i.description && i.description.length > 70 && (
         <p className="mt-3 text-body-md text-on-surface-variant">{i.description}</p>
       )}
+      {i.description && <TranslateLink text={i.description} className="mt-1" />}
 
       <div className="mt-4 flex gap-2">
         {canSupport && (

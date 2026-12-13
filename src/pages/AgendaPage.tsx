@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import TranslateLink from '../components/TranslateLink'
 import { Link } from 'react-router-dom'
 import { useApp } from '../state/AppContext'
 import { useAgenda } from '../lib/useAgenda'
@@ -126,6 +127,7 @@ function EventCard({ e, mod, onEdit, onDelete }: { e: AgendaEvent; mod: boolean;
         <div className="flex flex-col gap-3 border-t border-outline-variant/40 p-3">
           <p className="font-label-md text-label-md text-secondary">{dayLabel(e.starts_at)} · {rangeLabel(e)}</p>
           {e.description && <p className="whitespace-pre-line text-body-md">{e.description}</p>}
+          <TranslateLink text={[e.title, e.description].filter(Boolean).join('\n\n')} className="self-start" />
           <div className="flex flex-wrap gap-2">
             <button onClick={() => downloadIcs(e)} className={btn}><Icon name="event_available" className="!text-[18px]" /> {t('Afegeix al calendari')}</button>
             {map && <a href={map} target="_blank" rel="noopener noreferrer" className={btn}><Icon name="directions" className="!text-[18px]" /> {t('Com arribar-hi')}</a>}

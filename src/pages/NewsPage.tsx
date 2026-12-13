@@ -5,6 +5,7 @@ import { timeAgo } from '../lib/util'
 import type { Notice } from '../types'
 import Icon from '../components/Icon'
 import { t } from '../lib/i18n'
+import TranslateLink from '../components/TranslateLink'
 import NoticeBody from '../components/NoticeBody'
 import { resizeImage } from '../lib/image'
 import WeeklyDigest from '../components/WeeklyDigest'
@@ -118,6 +119,7 @@ export default function NewsPage() {
                 <h3 className="mt-1 font-headline-sm text-headline-sm">{n.title}</h3>
                 {n.image_url && <img src={n.image_url} alt={t('Cartell: {title}', { title: n.title })} className="mt-2 max-h-[32rem] w-full rounded-lg object-contain bg-surface-container-high" />}
                 <NoticeBody text={n.body} />
+                <TranslateLink text={`${n.title}\n\n${n.body}`} />
                 {isMod && (
                   <div className="mt-3 flex gap-2">
                     <button onClick={() => startEdit(n)} className="flex h-10 items-center gap-1 rounded-lg bg-surface-container-high px-3 font-label-md text-label-md"><Icon name="edit" className="!text-[18px]" /> {t('Edita')}</button>

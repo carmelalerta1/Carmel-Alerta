@@ -116,3 +116,6 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 
 ## Serveis: càrrega més robusta
 `loadServices(group)`: el grup `core` (tot excepte reciclatge) i el grup `recycling` (molt més gran) es demanen per separat, i aquest últim només en obrir-lo. Prova 3 servidors Overpass en ordre (overpass-api.de, kumi, private.coffee), amb temps màxim de 45 s, i detecta respostes 200 que en realitat són avisos de saturació. Si tot falla, l'error mostra el detall per servidor. Cache `carmel-alerta:services:v3:<grup>`.
+
+## Traducció amb Google
+`src/components/TranslateLink.tsx`: enllaç «Tradueix amb Google» que obre translate.google.com amb el text (màx. 1500 caràcters) a l'idioma de l'app. Està a la fitxa d'incidència, als avisos/notícies i a l'agenda. Només s'envia text a Google si la persona fa clic; no hi ha cap clau ni script de Google a la pàgina (el giny de Google Translate trencaria React i el mapa).
