@@ -17,6 +17,29 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const toDate = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
 const toTime = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}` }
 
+const MORE = [
+  ['https://agenda500.barcelona.cat/en/detall/centre-civic-el-carmel_92086031534.html', () => t('Centre Cívic El Carmel')],
+  ['https://www.barcelona.cat/joves/ca/joves-dhorta-guinardo/agenda', () => t("Agenda Joves d'Horta-Guinardó")],
+] as const
+
+/** Enllaços a agendes oficials, per si aquí encara hi ha poques activitats. */
+function MoreAgendas() {
+  return (
+    <section aria-labelledby="more-h" className={`${card} p-4`}>
+      <h2 id="more-h" className="font-headline-sm text-headline-sm">{t('Més activitats en webs oficials')}</h2>
+      <ul className="mt-2 flex flex-col gap-2">
+        {MORE.map(([href, label]) => (
+          <li key={href}>
+            <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-between gap-2 rounded-lg bg-surface-container-low px-3 font-label-md text-label-md text-secondary">
+              {label()} <Icon name="open_in_new" className="!text-[18px]" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function EventForm({ initial, onDone, onCancel }: { initial?: AgendaEvent; onDone: () => void; onCancel: () => void }) {
   const { api, toast } = useApp()
   const [title, setTitle] = useState(initial?.title ?? '')
@@ -223,6 +246,8 @@ export default function AgendaPage() {
           </section>
         ))
       )}
+
+      <MoreAgendas />
     </div>
   )
 }

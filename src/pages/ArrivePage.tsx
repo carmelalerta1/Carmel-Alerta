@@ -10,6 +10,9 @@ const L = {
   oacInfo: 'https://ajuntament.barcelona.cat/ca/canals-de-comunicacio-ciutadana/presencials/oficines-datencio-ciutadana-oac',
   volant: 'https://barcelona.cat/internationalwelcome/en/volantes-de-convivencia-y-de-residencia-del-padron-de-barcelona',
   bulky: 'https://seuelectronica.ajuntament.barcelona.cat/oficinavirtual/ca/tramit/19980000438',
+  padro: 'https://seuelectronica.ajuntament.barcelona.cat/oficinavirtual/ca/search-result?keyword=Empadronament',
+  mobilitat: 'https://seuelectronica.ajuntament.barcelona.cat/oficinavirtual/ca/search-result?keyword=&topics=1800%2C1801%2C1802%2C1803%2C1804%2C1805%2C1806%2C1807%2C1808%2C1809%2C1810',
+  temes: 'https://seuelectronica.ajuntament.barcelona.cat/APPS/portaltramits/ca/tramitables/default.html',
   bunkers: 'https://www.openstreetmap.org/search?query=B%C3%BAnquers%20del%20Carmel%2C%20Barcelona',
   carmelStation: 'https://www.openstreetmap.org/search?query=Estaci%C3%B3%20del%20Carmel%20metro%2C%20Barcelona',
 }
@@ -77,6 +80,9 @@ export default function ArrivePage() {
         <div className="mt-3 flex flex-col gap-2">
           <Ext href={L.citaOac}>{t("Cita prèvia a l'Oficina d'Atenció Ciutadana")}</Ext>
           <Ext href={L.volant}>{t('Volant i certificat de padró')}</Ext>
+          <Ext href={L.padro}>{t('Empadronament')}</Ext>
+          <Ext href={L.mobilitat}>{t('Mobilitat i transports')}</Ext>
+          <Ext href={L.temes}>{t('Tràmits per temes')}</Ext>
           <Ext href={L.bulky}>{t('Recollida de mobles i estris vells')}</Ext>
           <Ext href={L.oacInfo}>{t("Oficines d'Atenció Ciutadana")}</Ext>
           <Ext href={L.seu}>{t('Seu electrònica (tots els tràmits)')}</Ext>

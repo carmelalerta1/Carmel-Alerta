@@ -616,4 +616,10 @@ export const EN: Record<string, string> = {
   "Encara no tens preferits. Toca l'estrella d'un lloc per desar-lo.": "No favourites yet. Tap a place's star to save it.",
   "Treu dels preferits": "Remove from favourites",
   "Afegeix als preferits": "Add to favourites",
+  "Empadronament": "Registering your address (padró)",
+  "Mobilitat i transports": "Mobility and transport",
+  "Tràmits per temes": "Procedures by topic",
+  "Centre Cívic El Carmel": "El Carmel Civic Centre",
+  "Agenda Joves d'Horta-Guinardó": "Horta-Guinardó youth agenda",
+  "Més activitats en webs oficials": "More activities on official sites",
 }
