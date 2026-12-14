@@ -12,6 +12,7 @@ import { POINTS } from '../data/api'
 import type { Incident, Status } from '../types'
 import Icon from './Icon'
 import StatusBadge from './StatusBadge'
+import SendToCity from './SendToCity'
 
 const STEPS: { s: Status; label: () => string }[] = [
   { s: 'verified', label: () => t('Verificada') },
@@ -129,6 +130,8 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
         <p className="mt-3 text-body-md text-on-surface-variant">{i.description}</p>
       )}
       {i.description && <TranslateLink text={i.description} className="mt-1" />}
+
+      {isOpen && <SendToCity key={i.id} incident={i} />}
 
       <div className="mt-4 flex gap-2">
         {canSupport && (

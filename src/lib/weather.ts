@@ -11,6 +11,7 @@ export interface Conditions {
   pm10: number | null
   no2: number | null
   at: number
+  days?: { date: string; code: number; min: number; max: number; rain: number | null }[]
 }
 
 const KEY = 'carmel-alerta:conditions'
@@ -26,7 +27,7 @@ export function readConditions(): Conditions | null {
 export async function fetchConditions(signal?: AbortSignal): Promise<Conditions> {
   const { lat, lng } = CARMEL_CENTER
   const w = fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid&forecast_days=1`,
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&forecast_days=4`,
     { signal },
   ).then((r) => (r.ok ? r.json() : Promise.reject(new Error('weather'))))
   const a = fetch(
@@ -46,12 +47,17 @@ export async function fetchConditions(signal?: AbortSignal): Promise<Conditions>
     pm10: num(aj?.current?.pm10),
     no2: num(aj?.current?.nitrogen_dioxide),
     at: Date.now(),
+    days: ((wj?.daily?.time ?? []) as string[]).flatMap((date, n) => {
+      const min = num(wj.daily.temperature_2m_min?.[n])
+      const max = num(wj.daily.temperature_2m_max?.[n])
+      return min === null || max === null ? [] : [{ date, code: num(wj.daily.weather_code?.[n]) ?? 0, min, max, rain: num(wj.daily.precipitation_probability_max?.[n]) }]
+    }),
   }
   try { localStorage.setItem(KEY, JSON.stringify(c)) } catch { /* sense espai */ }
   return c
 }
 
-export const isFresh = (c: Conditions | null) => !!c && Date.now() - c.at < TTL
+export const isFresh = (c: Conditions | null) => !!c?.days && Date.now() - c.at < TTL
 
 /** Codis WMO → icona de Material Symbols i text */
 export function weatherInfo(code: number): { icon: string; label: string } {

@@ -5,6 +5,7 @@ import { CARMEL_CENTER, shortDistance } from '../lib/geo'
 import { loadServices, SERVICES, sortByDistance, type Group, type Place, type ServiceKind } from '../lib/services'
 import { t } from '../lib/i18n'
 import Icon from '../components/Icon'
+import { readFavorites, toggleFavorite } from '../lib/favorites'
 
 const card = 'rounded-xl bg-white shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]'
 
@@ -19,6 +20,8 @@ export default function ServicesPage() {
   const [kind, setKind] = useState<ServiceKind>(wanted ?? 'pharmacy')
   const group: Group = kind === 'recycling' ? 'recycling' : 'core'
   const [tries, setTries] = useState(0)
+  const [favs, setFavs] = useState<Place[]>(() => readFavorites())
+  const [onlyFavs, setOnlyFavs] = useState(params.get('preferits') === '1')
 
   // Cada grup es carrega quan cal i només una vegada (els punts de reciclatge pesen més).
   const have = group === 'recycling' ? recycling : places
@@ -44,8 +47,10 @@ export default function ServicesPage() {
 
   const def = SERVICES.find((s) => s.id === kind)!
   const list = useMemo(
-    () => sortByDistance(((group === 'recycling' ? recycling : places) ?? []).filter((p) => p.kind === kind), position ?? CARMEL_CENTER).slice(0, 30),
-    [places, recycling, group, kind, position],
+    () => onlyFavs
+      ? sortByDistance(favs, position ?? CARMEL_CENTER)
+      : sortByDistance(((group === 'recycling' ? recycling : places) ?? []).filter((p) => p.kind === kind), position ?? CARMEL_CENTER).slice(0, 30),
+    [places, recycling, group, kind, position, onlyFavs, favs],
   )
 
   return (
@@ -65,41 +70,54 @@ export default function ServicesPage() {
       )}
 
       <div role="group" aria-label={t('Tipus de servei')} className="-mx-gutter flex gap-2 overflow-x-auto px-gutter pb-1">
+        <button onClick={() => setOnlyFavs(true)} aria-pressed={onlyFavs}
+          className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 font-label-md text-label-md ${onlyFavs ? 'bg-secondary text-on-secondary' : 'bg-white ring-1 ring-outline-variant/40'}`}>
+          <Icon name="star" className="!text-[18px]" /> {t('Preferits')} · {favs.length}
+        </button>
         {SERVICES.map((s) => (
-          <button key={s.id} onClick={() => setKind(s.id)} aria-pressed={kind === s.id}
-            className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 font-label-md text-label-md ${kind === s.id ? 'bg-secondary text-on-secondary' : 'bg-white ring-1 ring-outline-variant/40'}`}>
+          <button key={s.id} onClick={() => { setKind(s.id); setOnlyFavs(false) }} aria-pressed={!onlyFavs && kind === s.id}
+            className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 font-label-md text-label-md ${!onlyFavs && kind === s.id ? 'bg-secondary text-on-secondary' : 'bg-white ring-1 ring-outline-variant/40'}`}>
             <Icon name={s.icon} className="!text-[18px]" /> {s.label()}{(s.id === 'recycling' ? recycling : places) ? ` · ${counts.get(s.id) ?? 0}` : ''}
           </button>
         ))}
       </div>
 
-      {error ? (
+      {error && !onlyFavs ? (
         <div className={`${card} p-4`}>
           <p className="font-label-lg text-label-lg">{t("No hem pogut carregar els serveis.")}</p>
           <p className="mt-1 text-body-sm text-on-surface-variant">{t('Revisa la connexió i torna-ho a provar.')}</p>
           <p className="mt-2 break-words font-caption text-caption text-on-surface-variant">{error}</p>
           <button onClick={() => setTries((n) => n + 1)} className="mt-3 h-11 rounded-lg bg-secondary px-4 font-label-md text-label-md text-on-secondary">{t('Torna-ho a provar')}</button>
         </div>
-      ) : !have ? (
+      ) : !have && !onlyFavs ? (
         <p className={`${card} p-4 text-body-md text-on-surface-variant`} role="status">{t('Carregant…')}</p>
       ) : list.length === 0 ? (
-        <p className={`${card} p-4 text-body-md text-on-surface-variant`}>{t('No en tenim cap al mapa en aquesta zona.')}</p>
+        <p className={`${card} p-4 text-body-md text-on-surface-variant`}>{onlyFavs ? t("Encara no tens preferits. Toca l'estrella d'un lloc per desar-lo.") : t('No en tenim cap al mapa en aquesta zona.')}</p>
       ) : (
-        <ul aria-label={def.label()} className="flex flex-col gap-2">
-          {list.map(({ place: p, m }) => (
+        <ul aria-label={onlyFavs ? t('Preferits') : def.label()} className="flex flex-col gap-2">
+          {list.map(({ place: p, m }) => {
+            const d = SERVICES.find((s) => s.id === p.kind) ?? def
+            const fav = favs.some((x) => x.id === p.id)
+            return (
             <li key={p.id} className={`${card} flex items-center gap-3 p-3`}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name={def.icon} /></span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name={d.icon} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-label-lg text-label-lg">{p.name ?? def.label()}</span>
+                <span className="block truncate font-label-lg text-label-lg">{p.name ?? d.label()}</span>
                 <span className="block truncate text-body-sm text-on-surface-variant">{[p.address, shortDistance(m)].filter(Boolean).join(' · ')}</span>
               </span>
+              <button onClick={() => setFavs((f) => toggleFavorite(f, p))} aria-pressed={fav}
+                aria-label={`${fav ? t('Treu dels preferits') : t('Afegeix als preferits')}: ${p.name ?? d.label()}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${fav ? 'text-primary' : 'text-on-surface-variant'}`}>
+                <Icon name="star" fill={fav} />
+              </button>
               <a href={`https://www.openstreetmap.org/directions?route=%3B${p.lat}%2C${p.lng}`} target="_blank" rel="noopener noreferrer"
-                aria-label={`${t("Com s'hi va")}: ${p.name ?? def.label()}`}
+                aria-label={`${t("Com s'hi va")}: ${p.name ?? d.label()}`} title={t("Com s'hi va")}
                 className="flex h-11 shrink-0 items-center gap-1 rounded-lg bg-surface-container-high px-3 font-label-md text-label-md">
-                <Icon name="directions" className="!text-[18px]" /> {t("Com s'hi va")}
+                <Icon name="directions" className="!text-[18px]" /> <span className="hidden sm:inline">{t("Com s'hi va")}</span>
               </a>
             </li>
-          ))}
+          )
+          })}
         </ul>
       )}
 

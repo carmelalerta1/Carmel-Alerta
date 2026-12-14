@@ -119,3 +119,8 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 
 ## Traducció amb Google
 `src/components/TranslateLink.tsx`: enllaç «Tradueix amb Google» que obre translate.google.com amb el text (màx. 1500 caràcters) a l'idioma de l'app. Està a la fitxa d'incidència, als avisos/notícies i a l'agenda. Només s'envia text a Google si la persona fa clic; no hi ha cap clau ni script de Google a la pàgina (el giny de Google Translate trencaria React i el mapa).
+
+## Segona comparació amb Butxaca (desembre 2026)
+- **Envia-ho a l'Ajuntament** (`SendToCity.tsx`, a la fitxa d'incidències obertes): text en català per copiar, formulari d'atencioenlinia i 900 226 226. No s'envia res automàticament; el moderador continua marcant «comunicada» a mà.
+- **Previsió de 4 dies** en tocar la targeta del temps a Inici (Open-Meteo).
+- **Preferits** a `/serveis` (`lib/favorites.ts`, només al dispositiu).
