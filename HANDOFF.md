@@ -126,5 +126,4 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 - **Preferits** a `/serveis` (`lib/favorites.ts`, només al dispositiu).
 
 ## Millores locals (desembre 2026)
-- **Serveis**: afegits Desfibril·ladors (DEA, `emergency=defibrillator`) i Fonts d'aigua (`amenity=drinking_water`) d'OpenStreetMap; avís de trucar al 112 a DEA. Cache de serveis a `v4`.
 - **Mida del text** (Perfil): 100/115/130 %. La tipografia de Tailwind passa de px a rem perquè escali; `lib/textSize.ts`, aplicada a `main.tsx`.

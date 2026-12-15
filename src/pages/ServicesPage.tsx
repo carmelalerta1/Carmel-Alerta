@@ -121,12 +121,6 @@ export default function ServicesPage() {
         </ul>
       )}
 
-      {!onlyFavs && kind === 'aed' && (
-        <p role="note" className="rounded-xl bg-error-container p-3 text-body-sm text-on-error-container">
-          <b>{t('En una emergència truca al 112.')}</b> {t("Aquest mapa és col·laboratiu i pot no incloure tots els desfibril·ladors ni saber si estan accessibles a aquesta hora.")}
-        </p>
-      )}
-
       <p className="font-caption text-caption text-on-surface-variant">
         {t("Dades d'OpenStreetMap (© col·laboradors d'OpenStreetMap). Poden estar incompletes o desactualitzades: confirma horaris i adreces abans d'anar-hi.")}
         {stale ? ` ${t('Mostrem dades desades; pot ser que no estiguin al dia.')}` : ''}

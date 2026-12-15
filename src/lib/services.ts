@@ -2,13 +2,11 @@ import type { LatLng } from '../types'
 import { CARMEL_BOUNDS, distanceM } from './geo'
 import { t } from './i18n'
 
-export type ServiceKind = 'pharmacy' | 'health' | 'library' | 'civic' | 'market' | 'playground' | 'bicing' | 'cinema' | 'police' | 'fuel' | 'recycling' | 'aed' | 'water'
+export type ServiceKind = 'pharmacy' | 'health' | 'library' | 'civic' | 'market' | 'playground' | 'bicing' | 'cinema' | 'police' | 'fuel' | 'recycling'
 
 export interface ServiceDef { id: ServiceKind; icon: string; label: () => string; tag: [string, string] }
 
 export const SERVICES: ServiceDef[] = [
-  { id: 'aed', icon: 'monitor_heart', label: () => t("Desfibril·ladors (DEA)"), tag: ['emergency', 'defibrillator'] },
-  { id: 'water', icon: 'water_drop', label: () => t("Fonts d'aigua"), tag: ['amenity', 'drinking_water'] },
   { id: 'pharmacy', icon: 'local_pharmacy', label: () => t('Farmàcies'), tag: ['amenity', 'pharmacy'] },
   { id: 'health', icon: 'medical_services', label: () => t('Salut (CAP, clíniques)'), tag: ['amenity', 'clinic|hospital'] },
   { id: 'library', icon: 'local_library', label: () => t('Biblioteques'), tag: ['amenity', 'library'] },
@@ -42,7 +40,7 @@ const TTL = 7 * 86400e3
 /** Els punts de reciclatge són molts i pesen: es demanen a part, només quan l'usuari els obre. */
 export type Group = 'core' | 'recycling'
 const inGroup = (g: Group) => SERVICES.filter((s) => (g === 'recycling') === (s.id === 'recycling'))
-const cacheKey = (g: Group) => `carmel-alerta:services:v4:${g}`
+const cacheKey = (g: Group) => `carmel-alerta:services:v3:${g}`
 
 export function buildQuery(g: Group = 'core'): string {
   const { south, west, north, east } = CARMEL_BOUNDS
