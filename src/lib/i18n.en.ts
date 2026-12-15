@@ -634,4 +634,13 @@ export const EN: Record<string, string> = {
   "Esborrar aquesta incidència com a moderador? No es pot desfer.": "Delete this incident as a moderator? This can't be undone.",
   "Esborra la incidència": "Delete the incident",
   "Només pots esborrar les teves incidències": "You can only delete your own incidents",
+  "Actualitat de Barcelona": "Barcelona news",
+  "Font: Notícies de Barcelona": "Source: Notícies de Barcelona",
+  "actualitzat {when}": "updated {when}",
+  "Actualitza les notícies": "Refresh the news",
+  "Carregant notícies…": "Loading news…",
+  "No s'han pogut carregar les notícies ara mateix. Torna-ho a provar d'aquí una estona.": "The news couldn't be loaded right now. Please try again in a while.",
+  "Sense connexió: mostrem les últimes notícies guardades.": "Offline: showing the latest saved news.",
+  "Llegeix a Notícies de Barcelona": "Read on Notícies de Barcelona",
+  "Mostra’n més": "Show more",
 }

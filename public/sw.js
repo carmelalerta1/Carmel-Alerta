@@ -75,7 +75,8 @@ self.addEventListener('fetch', (event) => {
           return res
         }),
       )
-    } else if (url.pathname !== '/sw.js') {
+    } else if (url.pathname !== '/sw.js' && !url.pathname.startsWith('/api/')) {
+      // /api/ (notícies del feed) va sempre a la xarxa: si es serveix de la memòria cau, les notícies no s'actualitzen.
       event.respondWith(staleWhileRevalidate(request, STATIC))
     }
     return
