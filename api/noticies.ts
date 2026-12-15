@@ -191,46 +191,13 @@ async function fillMissingImages(items: FeedItem[]): Promise<void> {
   await Promise.all(missing.map(async (i) => { i.image = await ogImage(i.url) }))
 }
 
-/**
- * El feed principal només porta les 10 últimes entrades, i amb tan poques rarament n'hi ha cap del Carmel.
- * Hi afegim la 2a pàgina i els feeds de la categoria del districte (Horta-Guinardó) i de les etiquetes «carmel»,
- * amb adreces de tipus ruta (les que porten ?cerca= no responen des de Vercel: s'esgoten per temps).
- * Del districte i les etiquetes només es queden les que mencionen el Carmel, dels últims 45 dies.
- * Si alguna petició falla, s'ignora: el feed principal ja és suficient.
- */
-async function loadExtras(): Promise<{ items: FeedItem[]; notes: Record<string, string> }> {
-  const since = Date.now() - 45 * 24 * 3600 * 1000
-  const notes: Record<string, string> = {}
-  const fetchItems = async (key: string, url: string, onlyCarmel: boolean): Promise<FeedItem[]> => {
-    const t0 = Date.now()
-    try {
-      const all = parseFeed(await (await get(url, 5000)).text())
-      const items = onlyCarmel ? all.filter((i) => i.carmel && new Date(i.date).getTime() >= since) : all
-      notes[key] = `${all.length} entrades (${items.length} útils), ${Date.now() - t0} ms`
-      return items
-    } catch (e) {
-      notes[key] = `${String((e as Error)?.message ?? e)} (${Date.now() - t0} ms)`
-      return []
-    }
-  }
-  const lists = await Promise.all([
-    fetchItems('page2', `${SITE}/page/2/feed/`, false),
-    fetchItems('horta', `${SITE}/cat/horta-guinardo/feed/`, true),
-    fetchItems('tagCarmel', `${SITE}/tag/carmel/feed/`, true),
-    fetchItems('tagElCarmel', `${SITE}/tag/el-carmel/feed/`, true),
-  ])
-  return { items: lists.flat(), notes }
-}
-
 export async function GET(): Promise<Response> {
   try {
-    const [{ items: main, feedUrl }, { items: extras, notes }] = await Promise.all([loadFeed(), loadExtras()])
-    const seen = new Set<string>()
-    const items = [...main, ...extras].filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true)))
+    const { items, feedUrl } = await loadFeed()
     const list = items.sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ITEMS)
     await fillMissingImages(list)
     return new Response(
-      JSON.stringify({ updatedAt: new Date().toISOString(), source: SITE, feedUrl, extras: notes, items: list }),
+      JSON.stringify({ updatedAt: new Date().toISOString(), source: SITE, feedUrl, items: list }),
       {
         headers: {
           'content-type': 'application/json; charset=utf-8',
