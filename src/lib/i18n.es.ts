@@ -622,4 +622,11 @@ export const ES: Record<string, string> = {
   "Centre Cívic El Carmel": "Centro Cívico El Carmel",
   "Agenda Joves d'Horta-Guinardó": "Agenda Jóvenes de Horta-Guinardó",
   "Més activitats en webs oficials": "Más actividades en webs oficiales",
+  "Desfibril·ladors (DEA)": "Desfibriladores (DEA)",
+  "En una emergència truca al 112.": "En una emergencia llama al 112.",
+  "Aquest mapa és col·laboratiu i pot no incloure tots els desfibril·ladors ni saber si estan accessibles a aquesta hora.": "Este mapa es colaborativo y puede no incluir todos los desfibriladores ni saber si están accesibles a esa hora.",
+  "Mida del text": "Tamaño del texto",
+  "Normal": "Normal",
+  "Gran": "Grande",
+  "Molt gran": "Muy grande",
 }

@@ -10,6 +10,7 @@ import AccountSettings from '../components/AccountSettings'
 import ModeratorCode from '../components/ModeratorCode'
 import LeaveModerator from '../components/LeaveModerator'
 import LangSwitch from '../components/LangSwitch'
+import TextSize from '../components/TextSize'
 import { t } from '../lib/i18n'
 import { useInstall } from '../lib/pwa'
 
@@ -103,6 +104,11 @@ export default function ProfilePage() {
           <Icon name="translate" className="text-secondary" />
           <span className="flex-1 font-label-lg text-label-lg">{t('Idioma')}</span>
           <LangSwitch />
+        </div>
+        <div className="flex min-h-12 items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
+          <Icon name="format_size" className="text-secondary" />
+          <span className="flex-1 font-label-lg text-label-lg">{t('Mida del text')}</span>
+          <TextSize />
         </div>
         {install.canPrompt && (
           <button onClick={install.install} className="flex min-h-12 items-center gap-3 rounded-xl bg-secondary-fixed p-3 text-left">

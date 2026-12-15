@@ -102,7 +102,7 @@ export default function ServicesPage() {
             <li key={p.id} className={`${card} flex items-center gap-3 p-3`}>
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary"><Icon name={d.icon} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-label-lg text-label-lg">{p.name ?? d.label()}</span>
+                <span className="block line-clamp-2 font-label-lg text-label-lg">{p.name ?? d.label()}</span>
                 <span className="block truncate text-body-sm text-on-surface-variant">{[p.address, shortDistance(m)].filter(Boolean).join(' · ')}</span>
               </span>
               <button onClick={() => setFavs((f) => toggleFavorite(f, p))} aria-pressed={fav}
@@ -119,6 +119,12 @@ export default function ServicesPage() {
           )
           })}
         </ul>
+      )}
+
+      {!onlyFavs && kind === 'aed' && (
+        <p role="note" className="rounded-xl bg-error-container p-3 text-body-sm text-on-error-container">
+          <b>{t('En una emergència truca al 112.')}</b> {t("Aquest mapa és col·laboratiu i pot no incloure tots els desfibril·ladors ni saber si estan accessibles a aquesta hora.")}
+        </p>
       )}
 
       <p className="font-caption text-caption text-on-surface-variant">
