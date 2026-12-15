@@ -191,9 +191,28 @@ async function fillMissingImages(items: FeedItem[]): Promise<void> {
   await Promise.all(missing.map(async (i) => { i.image = await ogImage(i.url) }))
 }
 
+/**
+ * El feed principal només porta les 10 últimes entrades, i amb tan poques rarament n'hi ha cap del Carmel.
+ * Per això hi afegim la 2a pàgina del feed i la cerca «carmel» de la mateixa web (només dels últims 45 dies).
+ * Si alguna d'aquestes peticions falla, s'ignora: el feed principal ja és suficient.
+ */
+async function loadExtras(): Promise<FeedItem[]> {
+  const since = Date.now() - 45 * 24 * 3600 * 1000
+  const fetchItems = async (url: string): Promise<FeedItem[]> => {
+    try { return parseFeed(await (await get(url, 5000)).text()) } catch { return [] }
+  }
+  const [page2, search] = await Promise.all([
+    fetchItems(`${SITE}/feed/?paged=2`),
+    fetchItems(`${SITE}/?s=carmel&feed=rss2`),
+  ])
+  return [...page2, ...search.filter((i) => i.carmel && new Date(i.date).getTime() >= since)]
+}
+
 export async function GET(): Promise<Response> {
   try {
-    const { items, feedUrl } = await loadFeed()
+    const [{ items: main, feedUrl }, extras] = await Promise.all([loadFeed(), loadExtras()])
+    const seen = new Set<string>()
+    const items = [...main, ...extras].filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true)))
     const list = items.sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ITEMS)
     await fillMissingImages(list)
     return new Response(
