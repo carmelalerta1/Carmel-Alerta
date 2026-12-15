@@ -193,29 +193,33 @@ async function fillMissingImages(items: FeedItem[]): Promise<void> {
 
 /**
  * El feed principal només porta les 10 últimes entrades, i amb tan poques rarament n'hi ha cap del Carmel.
- * Per això hi afegim la 2a pàgina del feed i la cerca «carmel» de la mateixa web (només dels últims 45 dies).
- * Si alguna d'aquestes peticions falla, s'ignora: el feed principal ja és suficient.
+ * Hi afegim la 2a pàgina i els feeds de la categoria del districte (Horta-Guinardó) i de les etiquetes «carmel»,
+ * amb adreces de tipus ruta (les que porten ?cerca= no responen des de Vercel: s'esgoten per temps).
+ * Del districte i les etiquetes només es queden les que mencionen el Carmel, dels últims 45 dies.
+ * Si alguna petició falla, s'ignora: el feed principal ja és suficient.
  */
 async function loadExtras(): Promise<{ items: FeedItem[]; notes: Record<string, string> }> {
   const since = Date.now() - 45 * 24 * 3600 * 1000
   const notes: Record<string, string> = {}
-  const fetchItems = async (key: string, url: string): Promise<FeedItem[]> => {
+  const fetchItems = async (key: string, url: string, onlyCarmel: boolean): Promise<FeedItem[]> => {
     const t0 = Date.now()
     try {
-      // Aquestes pàgines no són a la memòria cau de la web i triguen més que el feed principal.
-      const items = parseFeed(await (await get(url, 12000)).text())
-      notes[key] = `${items.length} entrades, ${Date.now() - t0} ms`
+      const all = parseFeed(await (await get(url, 5000)).text())
+      const items = onlyCarmel ? all.filter((i) => i.carmel && new Date(i.date).getTime() >= since) : all
+      notes[key] = `${all.length} entrades (${items.length} útils), ${Date.now() - t0} ms`
       return items
     } catch (e) {
       notes[key] = `${String((e as Error)?.message ?? e)} (${Date.now() - t0} ms)`
       return []
     }
   }
-  const [page2, search] = await Promise.all([
-    fetchItems('page2', `${SITE}/feed/?paged=2`),
-    fetchItems('search', `${SITE}/?s=carmel&feed=rss2`),
+  const lists = await Promise.all([
+    fetchItems('page2', `${SITE}/page/2/feed/`, false),
+    fetchItems('horta', `${SITE}/cat/horta-guinardo/feed/`, true),
+    fetchItems('tagCarmel', `${SITE}/tag/carmel/feed/`, true),
+    fetchItems('tagElCarmel', `${SITE}/tag/el-carmel/feed/`, true),
   ])
-  return { items: [...page2, ...search.filter((i) => i.carmel && new Date(i.date).getTime() >= since)], notes }
+  return { items: lists.flat(), notes }
 }
 
 export async function GET(): Promise<Response> {

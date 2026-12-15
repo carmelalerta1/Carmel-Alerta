@@ -1,5 +1,4 @@
 {
-  "functions": { "api/noticies.ts": { "maxDuration": 30 } },
   "rewrites": [{ "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|icons/|assets/).*)", "destination": "/index.html" }],
   "headers": [
     {
