@@ -621,7 +621,6 @@ export const ES: Record<string, string> = {
   "Centre Cívic El Carmel": "Centro Cívico El Carmel",
   "Agenda Joves d'Horta-Guinardó": "Agenda Jóvenes de Horta-Guinardó",
   "Més activitats en webs oficials": "Más actividades en webs oficiales",
-  "Mida del text": "Tamaño del texto",
   "Normal": "Normal",
   "Gran": "Grande",
   "Molt gran": "Muy grande",
