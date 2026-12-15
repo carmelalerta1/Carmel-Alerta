@@ -126,7 +126,7 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 - **Preferits** a `/serveis` (`lib/favorites.ts`, només al dispositiu).
 
 ## Millores locals (desembre 2026)
-- **Mida del text** (Perfil): 100/115/130 %. La tipografia de Tailwind passa de px a rem perquè escali; `lib/textSize.ts`, aplicada a `main.tsx`.
+- La mida del text ajustable (Perfil) es va treure a petició (desembre 2026). La tipografia de Tailwind continua en rem.
 
 ## Esborrar incidències i referència de l'Ajuntament (desembre 2026)
 - **Esborrar**: l'autor només les seves, els moderadors qualsevol (fitxa de la incidència i pàgina de Moderació). Es fa amb la funció `delete_incident` (migració `20261215_delete_incident_and_ref.sql`, ja aplicada a Supabase); retorna la URL de la foto i el client la retira (política nova perquè els moderadors puguin retirar fotos d'altri). Cascada: suports, historial i seguiments.
