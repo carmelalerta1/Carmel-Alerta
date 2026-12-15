@@ -315,6 +315,12 @@ export default function MapPage() {
             onSupport={support}
             onShare={share}
             onFollow={() => toggleFollow(selected)}
+            onDelete={async () => {
+              const id = selected.id
+              let ok = false
+              await act(async () => { await api.deleteIncident(id); ok = true }, t('Incidència esborrada'))
+              if (ok) setSelId(null)
+            }}
           />
         ) : (
           <button

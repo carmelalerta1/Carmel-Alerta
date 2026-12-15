@@ -19,6 +19,10 @@ export interface Api {
   /** Envia al servidor les incidències seguides (per als avisos push). Mode demo: no fa res */
   syncFollows(ids: string[]): Promise<void>
   createIncident(n: NewIncident): Promise<void>
+  /** Esborra una incidència: l'autor només la seva, els moderadors qualsevol. */
+  deleteIncident(id: string): Promise<void>
+  /** Desa la referència de l'Ajuntament d'una incidència. Només moderadors. */
+  setIncidentRef(id: string, ref: string): Promise<void>
   support(id: string): Promise<void>
   moderate(id: string, action: ModAction, opts?: { status?: Status; reason?: string }): Promise<void>
   listRewards(): Promise<Reward[]>
