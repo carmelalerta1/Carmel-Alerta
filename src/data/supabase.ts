@@ -73,7 +73,7 @@ export function createSupabaseApi(url: string, key: string): Api {
         id: r.id, category: r.category, description: r.description, address: r.address,
         lat: r.lat, lng: r.lng, photo_url: r.photo_url, status: r.status, author_id: r.author_id,
         author_name: r.author_name || 'Veí', supports: r.supports, supported_by_me: mine.has(r.id),
-        reject_reason: r.reject_reason, created_at: r.created_at, updated_at: r.updated_at,
+        reject_reason: r.reject_reason, official_ref: r.official_ref ?? null, created_at: r.created_at, updated_at: r.updated_at,
       }))
     },
 
@@ -116,6 +116,19 @@ export function createSupabaseApi(url: string, key: string): Api {
         if (/Failed to fetch|NetworkError|Load failed/i.test(error.message ?? '')) throw new TypeError(error.message)
         fail(error)
       }
+    },
+
+    async deleteIncident(id) {
+      const { data, error } = await sb.rpc('delete_incident', { p_id: id })
+      if (error) fail(error)
+      // La foto es retira després; si falla, la incidència ja no hi és i no cal avisar.
+      const path = typeof data === 'string' ? data.split('/incident-photos/')[1] : undefined
+      if (path) { try { await sb.storage.from('incident-photos').remove([decodeURIComponent(path)]) } catch { /* res */ } }
+    },
+
+    async setIncidentRef(id, ref) {
+      const { error } = await sb.rpc('set_incident_ref', { p_id: id, p_ref: ref })
+      if (error) fail(error)
     },
 
     async support(id) {

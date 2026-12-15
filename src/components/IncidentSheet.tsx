@@ -31,14 +31,17 @@ interface Props {
   onSupport: () => void
   onShare: () => void
   onFollow: () => void
+  /** Esborra la incidència (només s'ofereix a l'autor i als moderadors) */
+  onDelete: () => void | Promise<void>
 }
 
-export default function IncidentSheet({ incident: i, distance, isMine, loggedIn, following, onClose, onSupport, onShare, onFollow }: Props) {
+export default function IncidentSheet({ incident: i, distance, isMine, loggedIn, following, onClose, onSupport, onShare, onFollow, onDelete }: Props) {
   const cat = catById(i.category)
   const stepIdx = STEPS.findIndex((x) => x.s === i.status)
   const canSupport = ['verified', 'communicated', 'in_progress'].includes(i.status)
   const title = incidentTitle(i.description, cat.label)
-  const { events } = useApp()
+  const { events, user } = useApp()
+  const canDelete = isMine || !!user?.is_moderator
   const dates = useMemo(() => statusDates(i, events), [i, events])
   const shortDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '')
   const isOpen = ['verified', 'communicated', 'in_progress'].includes(i.status)
@@ -131,6 +134,16 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
       )}
       {i.description && <TranslateLink text={i.description} className="mt-1" />}
 
+      {i.official_ref && (
+        <p className="mt-3 flex flex-wrap items-center gap-1.5 rounded-lg bg-surface-container-low px-3 py-2 font-body-sm text-body-sm">
+          <Icon name="confirmation_number" className="!text-[16px] text-secondary" />
+          {t("Referència de l'Ajuntament: {r}", { r: i.official_ref })}
+          <a href="https://atencioenlinia.ajuntament.barcelona.cat/ca" target="_blank" rel="noopener noreferrer" className="ml-auto font-label-md text-label-md text-secondary underline">
+            {t("Consulta-ho a l'Ajuntament")}
+          </a>
+        </p>
+      )}
+
       {isOpen && <SendToCity key={i.id} incident={i} />}
 
       <div className="mt-4 flex gap-2">
@@ -160,6 +173,18 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
           {!canSupport && t('Comparteix')}
         </button>
       </div>
+
+      {canDelete && (
+        <button
+          onClick={() => {
+            const msg = isMine ? t('Vols esborrar aquesta incidència? No es pot desfer.') : t('Esborrar aquesta incidència com a moderador? No es pot desfer.')
+            if (window.confirm(msg)) void onDelete()
+          }}
+          className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg font-label-md text-label-md text-error"
+        >
+          <Icon name="delete" className="!text-[18px]" /> {t('Esborra la incidència')}
+        </button>
+      )}
     </div>
   )
 }

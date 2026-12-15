@@ -625,4 +625,13 @@ export const EN: Record<string, string> = {
   "Normal": "Normal",
   "Gran": "Large",
   "Molt gran": "Extra large",
+  "Incidència esborrada": "Incident deleted",
+  "Referència desada": "Reference saved",
+  "Referència de l'Ajuntament: {r}": "City Council reference: {r}",
+  "Consulta-ho a l'Ajuntament": "Check it with the City Council",
+  "Referència de l'Ajuntament": "City Council reference",
+  "Vols esborrar aquesta incidència? No es pot desfer.": "Delete this incident? This can't be undone.",
+  "Esborrar aquesta incidència com a moderador? No es pot desfer.": "Delete this incident as a moderator? This can't be undone.",
+  "Esborra la incidència": "Delete the incident",
+  "Només pots esborrar les teves incidències": "You can only delete your own incidents",
 }

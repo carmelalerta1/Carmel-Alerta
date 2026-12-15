@@ -31,6 +31,8 @@ export interface Incident {
   supports: number
   supported_by_me: boolean
   reject_reason: string | null
+  /** Referència que l'Ajuntament dóna en rebre l'avís (la desa un moderador) */
+  official_ref?: string | null
   demo?: boolean
   created_at: string
   updated_at: string

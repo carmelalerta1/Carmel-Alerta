@@ -29,6 +29,13 @@ export default function ModerationPage() {
   const moderate = (id: string, action: ModAction, opts?: { status?: Status; reason?: string }, ok?: string) =>
     act(() => api.moderate(id, action, opts), ok)
 
+  const remove = (id: string) => {
+    if (window.confirm(t('Esborrar aquesta incidència com a moderador? No es pot desfer.'))) act(() => api.deleteIncident(id), t('Incidència esborrada'))
+  }
+  const saveRef = (id: string, ref: string, before: string) => {
+    if (ref.trim() !== before) act(() => api.setIncidentRef(id, ref), t('Referència desada'))
+  }
+
   const reject = (id: string, fake: boolean) => {
     const reason = window.prompt(t("Motiu (opcional, el veurà l'autor):")) ?? ''
     moderate(id, fake ? 'reject_fake' : 'reject', { reason }, fake ? t("Rebutjada. −{n} punts a l'autor.", { n: POINTS.fake }) : t('Rebutjada'))
@@ -67,6 +74,7 @@ export default function ModerationPage() {
                   <button onClick={() => moderate(i.id, 'verify', undefined, t('Verificada. +{n} punts a {name}', { n: POINTS.verified, name: i.author_name }))} className="h-11 flex-1 rounded-lg bg-green-600 font-label-md text-label-md text-white">{t('Verifica')}</button>
                   <button onClick={() => reject(i.id, false)} className="h-11 flex-1 rounded-lg bg-surface-container-high font-label-md text-label-md">{t('Rebutja')}</button>
                   <button onClick={() => reject(i.id, true)} className="h-11 flex-1 rounded-lg bg-error-container font-label-md text-label-md text-on-error-container">{t('Falsa')}</button>
+                  <button onClick={() => remove(i.id)} aria-label={t('Esborra la incidència')} title={t('Esborra la incidència')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-container-high text-error"><Icon name="delete" className="!text-[20px]" /></button>
                 </div>
               </div>
             </li>
@@ -90,6 +98,18 @@ export default function ModerationPage() {
               >
                 {PUBLIC_STATUSES.map((s) => <option key={s} value={s}>{STATUS[s].label}</option>)}
               </select>
+              <div className="mt-2 flex gap-2">
+                <input
+                  key={`${i.id}:${i.official_ref ?? ''}`}
+                  aria-label={t("Referència de l'Ajuntament")}
+                  placeholder={t("Referència de l'Ajuntament")}
+                  defaultValue={i.official_ref ?? ''}
+                  maxLength={40}
+                  onBlur={(e) => saveRef(i.id, e.target.value, i.official_ref ?? '')}
+                  className="h-11 min-w-0 flex-1 rounded-lg border border-outline-variant bg-white px-3 font-body-md text-body-md"
+                />
+                <button onClick={() => remove(i.id)} aria-label={t('Esborra la incidència')} title={t('Esborra la incidència')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-container-high text-error"><Icon name="delete" className="!text-[20px]" /></button>
+              </div>
             </li>
           ))}
         </ul>

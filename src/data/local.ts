@@ -109,6 +109,26 @@ export function createLocalApi(): Api {
       persist()
     },
 
+    async deleteIncident(id) {
+      const u = needMe()
+      const inc = db.incidents.find((i) => i.id === id)
+      if (!inc) throw new Error(t('Incidència no trobada'))
+      if (inc.author_id !== u.id && !u.is_moderator) throw new Error(t('Només pots esborrar les teves incidències'))
+      db.incidents = db.incidents.filter((i) => i.id !== id)
+      db.votes = db.votes.filter((v) => !v.startsWith(`${id}:`))
+      if (db.events) db.events = db.events.filter((e) => e.incident_id !== id)
+      persist()
+    },
+
+    async setIncidentRef(id, ref) {
+      const u = needMe()
+      if (!u.is_moderator) throw new Error(t('Només moderadors'))
+      const inc = db.incidents.find((i) => i.id === id)
+      if (!inc) throw new Error(t('Incidència no trobada'))
+      inc.official_ref = ref.trim().slice(0, 40) || null
+      persist()
+    },
+
     async support(id) {
       const u = needMe()
       const inc = db.incidents.find((i) => i.id === id)
