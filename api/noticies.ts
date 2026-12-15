@@ -200,12 +200,14 @@ async function loadExtras(): Promise<{ items: FeedItem[]; notes: Record<string, 
   const since = Date.now() - 45 * 24 * 3600 * 1000
   const notes: Record<string, string> = {}
   const fetchItems = async (key: string, url: string): Promise<FeedItem[]> => {
+    const t0 = Date.now()
     try {
-      const items = parseFeed(await (await get(url, 5000)).text())
-      notes[key] = `${items.length} entrades`
+      // Aquestes pàgines no són a la memòria cau de la web i triguen més que el feed principal.
+      const items = parseFeed(await (await get(url, 12000)).text())
+      notes[key] = `${items.length} entrades, ${Date.now() - t0} ms`
       return items
     } catch (e) {
-      notes[key] = String((e as Error)?.message ?? e)
+      notes[key] = `${String((e as Error)?.message ?? e)} (${Date.now() - t0} ms)`
       return []
     }
   }
