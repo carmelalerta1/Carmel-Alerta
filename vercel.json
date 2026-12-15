@@ -1,5 +1,5 @@
 {
-  "rewrites": [{ "source": "/((?!sw\\.js|manifest\\.webmanifest|icons/|assets/).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!api/|sw\\.js|manifest\\.webmanifest|icons/|assets/).*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/sw.js",

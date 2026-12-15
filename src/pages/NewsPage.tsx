@@ -9,6 +9,7 @@ import TranslateLink from '../components/TranslateLink'
 import NoticeBody from '../components/NoticeBody'
 import { resizeImage } from '../lib/image'
 import WeeklyDigest from '../components/WeeklyDigest'
+import FeedNews from '../components/FeedNews'
 
 export default function NewsPage() {
   const { api, incidents, user, act } = useApp()
@@ -131,6 +132,8 @@ export default function NewsPage() {
           </article>
         ))}
       </section>
+
+      <FeedNews />
 
       <Link to="/reportar" className="flex items-center gap-3 rounded-xl bg-secondary-fixed/60 p-4">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-on-secondary"><Icon name="campaign" /></span>
