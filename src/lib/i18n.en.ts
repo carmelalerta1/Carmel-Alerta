@@ -135,7 +135,6 @@ export const EN: Record<string, string> = {
   "Ja tinc compte": "I already have an account",
   "Encara no tinc compte": "I don’t have an account yet",
   "Mode demostració: només cal un nom d'usuari i les dades es guarden en aquest dispositiu.": "Demo mode: you only need a username and data is stored on this device.",
-  "Fonts d'aigua": "Drinking fountains",
   "Refugis climàtics": "Climate shelters",
   "Fonts per beure aigua als carrers i parcs del barri.": "Drinking-water fountains in the neighbourhood’s streets and parks.",
   "Espais frescos o acollidors per resguardar-te de la calor extrema.": "Cool, welcoming places to shelter from extreme heat.",
@@ -622,4 +621,8 @@ export const EN: Record<string, string> = {
   "Centre Cívic El Carmel": "El Carmel Civic Centre",
   "Agenda Joves d'Horta-Guinardó": "Horta-Guinardó youth agenda",
   "Més activitats en webs oficials": "More activities on official sites",
+  "Mida del text": "Text size",
+  "Normal": "Normal",
+  "Gran": "Large",
+  "Molt gran": "Extra large",
 }

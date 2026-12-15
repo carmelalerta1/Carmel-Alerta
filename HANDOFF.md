@@ -124,3 +124,6 @@ Pàgina estàtica `src/pages/ArrivePage.tsx`: metro L5 (El Carmel), línies d'au
 - **Envia-ho a l'Ajuntament** (`SendToCity.tsx`, a la fitxa d'incidències obertes): text en català per copiar, formulari d'atencioenlinia i 900 226 226. No s'envia res automàticament; el moderador continua marcant «comunicada» a mà.
 - **Previsió de 4 dies** en tocar la targeta del temps a Inici (Open-Meteo).
 - **Preferits** a `/serveis` (`lib/favorites.ts`, només al dispositiu).
+
+## Millores locals (desembre 2026)
+- **Mida del text** (Perfil): 100/115/130 %. La tipografia de Tailwind passa de px a rem perquè escali; `lib/textSize.ts`, aplicada a `main.tsx`.
