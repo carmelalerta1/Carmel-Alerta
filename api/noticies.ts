@@ -196,27 +196,35 @@ async function fillMissingImages(items: FeedItem[]): Promise<void> {
  * Per això hi afegim la 2a pàgina del feed i la cerca «carmel» de la mateixa web (només dels últims 45 dies).
  * Si alguna d'aquestes peticions falla, s'ignora: el feed principal ja és suficient.
  */
-async function loadExtras(): Promise<FeedItem[]> {
+async function loadExtras(): Promise<{ items: FeedItem[]; notes: Record<string, string> }> {
   const since = Date.now() - 45 * 24 * 3600 * 1000
-  const fetchItems = async (url: string): Promise<FeedItem[]> => {
-    try { return parseFeed(await (await get(url, 5000)).text()) } catch { return [] }
+  const notes: Record<string, string> = {}
+  const fetchItems = async (key: string, url: string): Promise<FeedItem[]> => {
+    try {
+      const items = parseFeed(await (await get(url, 5000)).text())
+      notes[key] = `${items.length} entrades`
+      return items
+    } catch (e) {
+      notes[key] = String((e as Error)?.message ?? e)
+      return []
+    }
   }
   const [page2, search] = await Promise.all([
-    fetchItems(`${SITE}/feed/?paged=2`),
-    fetchItems(`${SITE}/?s=carmel&feed=rss2`),
+    fetchItems('page2', `${SITE}/feed/?paged=2`),
+    fetchItems('search', `${SITE}/?s=carmel&feed=rss2`),
   ])
-  return [...page2, ...search.filter((i) => i.carmel && new Date(i.date).getTime() >= since)]
+  return { items: [...page2, ...search.filter((i) => i.carmel && new Date(i.date).getTime() >= since)], notes }
 }
 
 export async function GET(): Promise<Response> {
   try {
-    const [{ items: main, feedUrl }, extras] = await Promise.all([loadFeed(), loadExtras()])
+    const [{ items: main, feedUrl }, { items: extras, notes }] = await Promise.all([loadFeed(), loadExtras()])
     const seen = new Set<string>()
     const items = [...main, ...extras].filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true)))
     const list = items.sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ITEMS)
     await fillMissingImages(list)
     return new Response(
-      JSON.stringify({ updatedAt: new Date().toISOString(), source: SITE, feedUrl, items: list }),
+      JSON.stringify({ updatedAt: new Date().toISOString(), source: SITE, feedUrl, extras: notes, items: list }),
       {
         headers: {
           'content-type': 'application/json; charset=utf-8',
