@@ -4,6 +4,7 @@ import { useApp } from '../state/AppContext'
 import { catById, STATUS } from '../lib/categories'
 import { incidentTitle, timeAgo } from '../lib/util'
 import { t } from '../lib/i18n'
+import { thanksBody, thanksTitle } from '../lib/thanks'
 import { notificationsSupported } from '../lib/pwa'
 import { pushSupported, syncPush } from '../lib/push'
 import Icon from '../components/Icon'
@@ -118,9 +119,12 @@ export default function AlertsPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-label-lg text-label-lg">
-                      {n.mine ? t('La teva incidència: {s}', { s: STATUS[n.status].label }) : t('Incidència seguida: {s}', { s: STATUS[n.status].label })}
+                      {n.mine && n.status === 'verified'
+                        ? thanksTitle(user.username)
+                        : n.mine ? t('La teva incidència: {s}', { s: STATUS[n.status].label }) : t('Incidència seguida: {s}', { s: STATUS[n.status].label })}
                     </span>
                     <span className="block truncate text-body-sm text-on-surface-variant">{n.title}</span>
+                    {n.mine && n.status === 'verified' && <span className="mt-0.5 block text-body-sm">{thanksBody()}</span>}
                     <span className="font-caption text-caption text-on-surface-variant">{timeAgo(n.at)}</span>
                   </span>
                   {!n.read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" aria-label={t('Sense llegir')} />}

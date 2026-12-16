@@ -2,6 +2,7 @@ import { catById, STATUS } from '../lib/categories'
 import TranslateLink from './TranslateLink'
 import { formatDistance } from '../lib/geo'
 import { t } from '../lib/i18n'
+import { thanksBody, thanksTitle } from '../lib/thanks'
 import { incidentTitle, timeAgo } from '../lib/util'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -101,6 +102,16 @@ export default function IncidentSheet({ incident: i, distance, isMine, loggedIn,
           </p>
         </div>
       </div>
+
+      {isMine && i.status === 'verified' && (
+        <div role="status" className="mt-3 flex gap-3 rounded-lg bg-green-50 p-3 text-green-900">
+          <Icon name="volunteer_activism" fill className="mt-0.5 shrink-0 text-green-700" />
+          <div className="min-w-0">
+            <p className="font-label-lg text-label-lg">{thanksTitle(user?.username)}</p>
+            <p className="mt-0.5 text-body-sm">{thanksBody()}</p>
+          </div>
+        </div>
+      )}
 
       {i.status === 'rejected' && i.reject_reason && (
         <p className="mt-2 rounded-lg bg-error-container p-3 text-body-sm text-on-error-container">{t('Motiu: {r}', { r: i.reject_reason })}</p>
