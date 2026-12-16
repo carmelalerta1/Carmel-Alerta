@@ -125,6 +125,8 @@ export const EN: Record<string, string> = {
   "Entra a CarmelAlerta": "Sign in to CarmelAlerta",
   "Crea el teu compte": "Create your account",
   "Torna a entrar": "Welcome back",
+  "Continua amb Google": "Continue with Google",
+  "o amb el correu": "or with email",
   "Per reportar incidències, donar suport i guanyar punts cal tenir un perfil de veí.": "To report incidents, support others and earn points you need a neighbour profile.",
   "Nom d'usuari": "Username",
   "p. ex. Veí_Carmel": "e.g. Carmel_Neighbour",

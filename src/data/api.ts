@@ -10,6 +10,8 @@ export interface Api {
   getUser(): Promise<Profile | null>
   signUp(a: { username: string; email?: string; password?: string }): Promise<Profile>
   signIn(a: { email: string; password: string }): Promise<Profile>
+  /** Inici de sessió amb Google (OAuth, redirigeix a Google). Només amb Supabase. */
+  signInWithGoogle?(): Promise<void>
   signOut(): Promise<void>
   listIncidents(): Promise<Incident[]>
   /** Historial de canvis d'estat públics (buit si encara no hi ha la taula) */

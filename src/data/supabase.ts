@@ -47,6 +47,14 @@ export function createSupabaseApi(url: string, key: string): Api {
       return (await profile())!
     },
 
+    async signInWithGoogle() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } },
+      })
+      if (error) fail(error)
+    },
+
     async signOut() {
       // Perquè el dispositiu no segueixi rebent els avisos d'aquest compte.
       try {
