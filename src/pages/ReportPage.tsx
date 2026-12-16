@@ -9,6 +9,7 @@ import { locale, t } from '../lib/i18n'
 import type { CategoryId, LatLng } from '../types'
 import Icon from '../components/Icon'
 import LocationPicker from '../components/LocationPicker'
+import CameraCapture from '../components/CameraCapture'
 
 export default function ReportPage() {
   const { user, incidents, submitReport, locate, toast } = useApp()
@@ -23,6 +24,8 @@ export default function ReportPage() {
   const addrEdited = useRef(false)
   const [picker, setPicker] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [camera, setCamera] = useState(false)
+  const camInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => { if (!user) nav('/acces', { replace: true, state: { from: '/reportar' } }) }, [user, nav])
 
@@ -59,6 +62,12 @@ export default function ReportPage() {
     } catch {
       toast(t("No s'ha pogut llegir la foto. Prova amb una altra."))
     }
+  }
+
+  // Càmera real (getUserMedia); si no està disponible, l'input amb capture
+  const openCamera = () => {
+    if (typeof navigator.mediaDevices?.getUserMedia === 'function') setCamera(true)
+    else camInput.current?.click()
   }
 
   const nearby = useMemo(
@@ -102,23 +111,30 @@ export default function ReportPage() {
       {preview ? (
         <div className="relative overflow-hidden rounded-xl">
           <img src={preview} alt={t('Previsualització de la foto')} className="h-56 w-full object-cover" />
-          <label className="absolute right-3 top-3 flex h-10 cursor-pointer items-center gap-1 rounded-full bg-white/90 px-3 font-label-md text-label-md shadow">
+          <button type="button" onClick={openCamera} className="absolute right-3 top-3 flex h-10 items-center gap-1 rounded-full bg-white/90 px-3 font-label-md text-label-md shadow">
             <Icon name="cached" className="!text-[18px]" /> {t('Canvia')}
-            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-          </label>
+          </button>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <label className="flex h-48 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary-container bg-primary-fixed/30 text-primary">
+          <button type="button" onClick={openCamera} className="flex h-48 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary-container bg-primary-fixed/30 text-primary">
             <Icon name="photo_camera" className="!text-[40px]" />
             <span className="font-label-lg text-label-lg">{t('Fes una foto de la incidència')}</span>
-            <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-          </label>
+          </button>
           <label className="flex min-h-12 cursor-pointer items-center justify-center gap-1 font-label-md text-label-md text-secondary">
             <Icon name="photo_library" className="!text-[18px]" /> {t('O tria-la de la galeria')}
             <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
           </label>
         </div>
+      )}
+
+      <input ref={camInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+      {camera && (
+        <CameraCapture
+          onClose={() => setCamera(false)}
+          onCapture={(f) => { setCamera(false); onFile(f) }}
+          onUnavailable={() => { setCamera(false); toast(t("No s'ha pogut obrir la càmera. Revisa el permís o tria la foto de la galeria.")) }}
+        />
       )}
 
       {/* Compromís */}
