@@ -276,6 +276,8 @@ export const ES: Record<string, string> = {
   "Canvia": "Cambiar",
   "Fes una foto de la incidència": "Haz una foto de la incidencia",
   "O tria-la de la galeria": "O elígela de la galería",
+  "Fes una foto": "Haz una foto",
+  "No s'ha pogut obrir la càmera. Revisa el permís o tria la foto de la galeria.": "No se ha podido abrir la cámara. Revisa el permiso o elige la foto de la galería.",
   "Compromís contra el frau cívic": "Compromiso contra el fraude cívico",
   "Si un moderador detecta imatges falses, manipulades o no pertinents, restaràs": "Si un moderador detecta imágenes falsas, manipuladas o no pertinentes, restarás",
   "Amb 3 infraccions, el teu compte quedarà suspès durant 30 dies.": "Con 3 infracciones, tu cuenta quedará suspendida durante 30 días.",
