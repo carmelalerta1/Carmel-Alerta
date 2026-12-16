@@ -14,6 +14,13 @@ const TITLES: Record<string, Record<Lang, string>> = {
   solved: { ca: 'Solucionada!', es: '¡Solucionada!', en: 'Solved!' },
 }
 
+// Agraïment extra per a l'autor quan la incidència es verifica.
+const THANKS: Record<Lang, { title: (name?: string) => string; body: string }> = {
+  ca: { title: (n) => (n ? `Gràcies, ${n}! Hem verificat la teva incidència` : 'Gràcies! Hem verificat la teva incidència'), body: "Ja és pública al mapa. Gràcies per ajudar a millorar el Carmel: en farem el seguiment fins que es solucioni." },
+  es: { title: (n) => (n ? `¡Gracias, ${n}! Hemos verificado tu incidencia` : '¡Gracias! Hemos verificado tu incidencia'), body: 'Ya es pública en el mapa. Gracias por ayudar a mejorar el Carmel: le haremos seguimiento hasta que se solucione.' },
+  en: { title: (n) => (n ? `Thank you, ${n}! We've verified your report` : "Thank you! We've verified your report"), body: "It's now public on the map. Thanks for helping improve El Carmel: we'll follow it until it's fixed." },
+}
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': '*',
@@ -74,19 +81,23 @@ Deno.serve(async (req) => {
     ...(follows ?? []).map((f: { user_id: string }) => f.user_id),
   ])]
 
-  const { data: subs } = await sb.from('push_subscriptions').select('endpoint,p256dh,auth_key,lang').in('user_id', users)
+  const { data: subs } = await sb.from('push_subscriptions').select('user_id,endpoint,p256dh,auth_key,lang').in('user_id', users)
   if (!subs?.length) return OK()
 
   const keys = await vapidKeys(sb)
   if (!keys) return OK()
   webpush.setVapidDetails(SUBJECT, keys.public_key, keys.private_key)
   const text = (inc.description?.trim() || inc.address || '').slice(0, 90)
+  const { data: author } = ev.status === 'verified'
+    ? await sb.from('profiles').select('username').eq('id', inc.author_id).maybeSingle()
+    : { data: null }
   const gone: string[] = []
-  await Promise.all(subs.map(async (s: { endpoint: string; p256dh: string; auth_key: string; lang: string }) => {
+  await Promise.all(subs.map(async (s: { user_id: string; endpoint: string; p256dh: string; auth_key: string; lang: string }) => {
     const lang = (['ca', 'es', 'en'].includes(s.lang) ? s.lang : 'ca') as Lang
+    const thanks = ev.status === 'verified' && s.user_id === inc.author_id
     const payload = JSON.stringify({
-      title: TITLES[ev.status][lang],
-      body: text,
+      title: thanks ? THANKS[lang].title(author?.username) : TITLES[ev.status][lang],
+      body: thanks ? `${text}. ${THANKS[lang].body}` : text,
       url: `/mapa?inc=${inc.id}`,
       tag: `inc-${inc.id}-${ev.status}`,
     })

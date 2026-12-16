@@ -5,6 +5,7 @@ import { loadApi, type Api } from '../data/api'
 import type { Incident, IncidentEvent, LatLng, Profile } from '../types'
 import { t } from '../lib/i18n'
 import { STATUS } from '../lib/categories'
+import { thanksBody, thanksTitle } from '../lib/thanks'
 import {
   loadFollow, markAllRead, saveFollow, syncFollow, toggleFollowState, type FollowState, type Notif,
 } from '../lib/follow'
@@ -83,9 +84,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveFollow(u.id, state)
     setFollow(state)
     for (const n of fresh) {
+      const thanks = n.mine && n.status === 'verified'
       systemNotify(
-        n.mine ? t('La teva incidència ha canviat') : t('Una incidència que segueixes ha canviat'),
-        `${n.title} → ${STATUS[n.status].label}`,
+        thanks ? thanksTitle(u.username) : n.mine ? t('La teva incidència ha canviat') : t('Una incidència que segueixes ha canviat'),
+        thanks ? `${n.title}. ${thanksBody()}` : `${n.title} → ${STATUS[n.status].label}`,
         `/mapa?inc=${n.incidentId}`,
         `inc-${n.incidentId}-${n.status}`,
       )

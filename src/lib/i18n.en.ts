@@ -642,4 +642,7 @@ export const EN: Record<string, string> = {
   "Sense connexió: mostrem les últimes notícies guardades.": "Offline: showing the latest saved news.",
   "Llegeix a Notícies de Barcelona": "Read on Notícies de Barcelona",
   "Mostra’n més": "Show more",
+  "Gràcies, {name}! Hem verificat la teva incidència": "Thank you, {name}! We've verified your report",
+  "Gràcies! Hem verificat la teva incidència": "Thank you! We've verified your report",
+  "Ja és pública al mapa. Gràcies per ajudar a millorar el Carmel: en farem el seguiment fins que es solucioni i t'avisarem de cada pas.": "It's now public on the map. Thanks for helping improve El Carmel: we'll follow it until it's fixed and keep you posted at every step.",
 }
