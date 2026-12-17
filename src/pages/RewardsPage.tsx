@@ -5,6 +5,7 @@ import { levelInfo } from '../lib/categories'
 import type { Redemption, Reward } from '../types'
 import Icon from '../components/Icon'
 import { t } from '../lib/i18n'
+import { POINTS } from '../data/api'
 
 const SHOP_ICON: Record<string, string> = {
   'Alimentació': 'shopping_basket',
@@ -58,6 +59,17 @@ export default function RewardsPage() {
           <Link to="/acces" state={{ from: '/comerc' }} className="mt-3 inline-flex h-12 items-center rounded-lg bg-primary px-5 font-label-lg text-label-lg text-on-primary">{t('Entra')}</Link>
         </section>
       )}
+
+      <section className="rounded-xl bg-white p-4 shadow-[0_2px_8px_-2px_rgba(27,59,111,0.06),0_1px_3px_rgba(0,0,0,0.04)]">
+        <h2 className="font-headline-md text-headline-md">{t('Com funcionen els punts')}</h2>
+        <p className="mt-1 text-body-md text-on-surface-variant">{t('Els Punts Carmel són el reconeixement del barri per ajudar a millorar-lo. Els pots bescanviar per premis als comerços i, com més en acumules, més puges de nivell.')}</p>
+        <ul className="mt-3 flex flex-col gap-2 text-body-md">
+          <li className="flex gap-2"><Icon name="add_circle" fill className="text-primary" /><span><b>+{POINTS.verified}</b> {t('quan un moderador verifica una incidència que has reportat.')}</span></li>
+          <li className="flex gap-2"><Icon name="thumb_up" fill className="text-primary" /><span><b>+{POINTS.support}</b> {t("cada cop que dones suport a la incidència d'un altre veí (una vegada per incidència).")}</span></li>
+          <li className="flex gap-2"><Icon name="gpp_bad" fill className="text-error" /><span><b>−{POINTS.fake}</b> {t('si reportes una incidència falsa. Reporta només el que és real!')}</span></li>
+        </ul>
+        <p className="mt-3 text-body-sm text-on-surface-variant">{t('Bescanviar un premi gasta punts, però no et fa baixar de nivell. Cada 100 punts aconseguits són també un tiquet per al sorteig.')}</p>
+      </section>
 
       <section className="rounded-xl bg-secondary-fixed/60 p-4">
         <div className="flex items-center gap-2">
