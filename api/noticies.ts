@@ -3,8 +3,16 @@
 // Vercel la guarda a la seva memòria cau 5 minuts: l'app sempre veu notícies recents sense colpejar l'origen.
 
 const SITE = 'https://noticiesdebarcelona.cat'
-const FEED_CANDIDATES = [`${SITE}/feed/`, `${SITE}/feed/rss/`, `${SITE}/?feed=rss2`]
-const UA = 'CarmelAlerta/1.0 (+https://carmel-alerta-gamma.vercel.app)'
+// Diverses fonts: si una cau o bloqueja Vercel, les altres mantenen les notícies vives.
+interface FeedSource { name: string; urls: string[]; onlyBarcelona: boolean }
+const FEEDS: FeedSource[] = [
+  { name: 'Ajuntament de Barcelona', urls: ['https://premsa.bcn.cat/rss'], onlyBarcelona: false },
+  { name: 'Ara', urls: ['https://www.ara.cat/rss/latest/', 'https://en.ara.cat/rss/latest/'], onlyBarcelona: true },
+  { name: 'Notícies de Barcelona', urls: [`${SITE}/feed/`, `${SITE}/feed/rss/`, `${SITE}/?feed=rss2`], onlyBarcelona: false },
+]
+// UA de navegador: molts servidors deixen penjades les peticions de bots desconeguts.
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+export const config = { maxDuration: 25 }
 const MAX_ITEMS = 30
 const MAX_OG_LOOKUPS = 12
 
@@ -17,6 +25,7 @@ interface FeedItem {
   image: string | null
   categories: string[]
   carmel: boolean
+  source: string
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—' }
@@ -111,7 +120,7 @@ function mentionsCarmel(text: string): boolean {
   return CARMEL_RE.test(norm(text))
 }
 
-function parseFeed(xml: string): FeedItem[] {
+function parseFeed(xml: string, source: string): FeedItem[] {
   const items: FeedItem[] = []
   for (const m of xml.matchAll(/<item\b[\s\S]*?<\/item>/gi)) {
     const block = m[0]
@@ -136,6 +145,7 @@ function parseFeed(xml: string): FeedItem[] {
       image: imageFromItem(block, html),
       categories,
       carmel: mentionsCarmel(`${title} ${summary} ${categories.join(' ')} ${stripHtml(content).slice(0, 8000)}`),
+      source,
     })
   }
   return items
@@ -143,7 +153,7 @@ function parseFeed(xml: string): FeedItem[] {
 
 async function get(url: string, ms: number): Promise<Response> {
   const res = await fetch(url, {
-    headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5' },
+    headers: { 'user-agent': UA, 'accept-language': 'ca,es;q=0.8,en;q=0.5', accept: 'application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5' },
     signal: AbortSignal.timeout(ms),
     redirect: 'follow',
   })
@@ -151,25 +161,41 @@ async function get(url: string, ms: number): Promise<Response> {
   return res
 }
 
-/** Prova les adreces possibles del feed alhora i es queda amb la primera que respon amb entrades. */
-function loadFeed(): Promise<{ items: FeedItem[]; feedUrl: string }> {
+/** Prova les adreces d'una font alhora i es queda amb la primera que respon amb entrades. */
+function loadSource(feed: FeedSource): Promise<{ items: FeedItem[]; feedUrl: string }> {
   return new Promise((resolve, reject) => {
     const errors: string[] = []
-    let pending = FEED_CANDIDATES.length
-    for (const feedUrl of FEED_CANDIDATES) {
-      get(feedUrl, 5000)
+    let pending = feed.urls.length
+    for (const feedUrl of feed.urls) {
+      get(feedUrl, 8000)
         .then((res) => res.text())
         .then((xml) => {
-          const items = parseFeed(xml)
+          let items = parseFeed(xml, feed.name)
+          if (feed.onlyBarcelona) items = items.filter((i) => i.carmel || /barcelona/.test(norm(`${i.title} ${i.summary} ${i.categories.join(' ')}`)))
           if (!items.length) throw new Error(`Sense entrades: ${feedUrl}`)
           resolve({ items, feedUrl })
         })
         .catch((e) => {
           errors.push(String(e?.message ?? e))
-          if (--pending === 0) reject(new Error(errors.join(' | ')))
+          if (--pending === 0) reject(new Error(`${feed.name}: ${errors.join(' | ')}`))
         })
     }
   })
+}
+
+/** Carrega totes les fonts, ajunta les notícies i treu duplicats. Només falla si cap font respon. */
+async function loadFeed(): Promise<{ items: FeedItem[]; feedUrls: string[] }> {
+  const results = await Promise.allSettled(FEEDS.map(loadSource))
+  const items: FeedItem[] = []
+  const feedUrls: string[] = []
+  const errors: string[] = []
+  for (const r of results) {
+    if (r.status === 'fulfilled') { items.push(...r.value.items); feedUrls.push(r.value.feedUrl) }
+    else errors.push(String(r.reason?.message ?? r.reason))
+  }
+  if (!items.length) throw new Error(errors.join(' || '))
+  const seen = new Set<string>()
+  return { items: items.filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true))), feedUrls }
 }
 
 /** Si el feed no porta foto, la treu de la capçalera de la pàgina (og:image). */
@@ -193,11 +219,11 @@ async function fillMissingImages(items: FeedItem[]): Promise<void> {
 
 export async function GET(): Promise<Response> {
   try {
-    const { items, feedUrl } = await loadFeed()
+    const { items, feedUrls } = await loadFeed()
     const list = items.sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ITEMS)
     await fillMissingImages(list)
     return new Response(
-      JSON.stringify({ updatedAt: new Date().toISOString(), source: SITE, feedUrl, items: list }),
+      JSON.stringify({ updatedAt: new Date().toISOString(), source: SITE, feedUrls, items: list }),
       {
         headers: {
           'content-type': 'application/json; charset=utf-8',
