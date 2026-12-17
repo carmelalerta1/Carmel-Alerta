@@ -76,6 +76,8 @@ export function createLocalApi(): Api {
 
     async signIn() { throw new Error(t('No disponible en mode demostració')) },
 
+    async signInWithGoogle() { throw new Error(t('No disponible en mode demostració')) },
+
     async signOut() { db.me = null; persist() },
 
     async listIncidents() {
