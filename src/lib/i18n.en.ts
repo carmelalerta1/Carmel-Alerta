@@ -132,6 +132,8 @@ export const EN: Record<string, string> = {
   "Contrasenya": "Password",
   "Un moment…": "One moment…",
   "Crea el compte": "Create account",
+  "o": "or",
+  "Continua amb Google": "Continue with Google",
   "Ja tinc compte": "I already have an account",
   "Encara no tinc compte": "I don’t have an account yet",
   "Mode demostració: només cal un nom d'usuari i les dades es guarden en aquest dispositiu.": "Demo mode: you only need a username and data is stored on this device.",
