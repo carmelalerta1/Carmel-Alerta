@@ -4,7 +4,9 @@
 
 const SITE = 'https://noticiesdebarcelona.cat'
 const FEED_CANDIDATES = [`${SITE}/feed/`, `${SITE}/feed/rss/`, `${SITE}/?feed=rss2`]
-const UA = 'CarmelAlerta/1.0 (+https://carmel-alerta-gamma.vercel.app)'
+// UA de navegador: molts WordPress/WAF deixen penjades les peticions de bots desconeguts.
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+export const config = { maxDuration: 25 }
 const MAX_ITEMS = 30
 const MAX_OG_LOOKUPS = 12
 
@@ -143,7 +145,7 @@ function parseFeed(xml: string): FeedItem[] {
 
 async function get(url: string, ms: number): Promise<Response> {
   const res = await fetch(url, {
-    headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5' },
+    headers: { 'user-agent': UA, 'accept-language': 'ca,es;q=0.8,en;q=0.5', accept: 'application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5' },
     signal: AbortSignal.timeout(ms),
     redirect: 'follow',
   })
@@ -157,7 +159,7 @@ function loadFeed(): Promise<{ items: FeedItem[]; feedUrl: string }> {
     const errors: string[] = []
     let pending = FEED_CANDIDATES.length
     for (const feedUrl of FEED_CANDIDATES) {
-      get(feedUrl, 5000)
+      get(feedUrl, 15000)
         .then((res) => res.text())
         .then((xml) => {
           const items = parseFeed(xml)
